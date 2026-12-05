@@ -37,7 +37,7 @@ window.SITE = {
   /* ---------- ABOUT ME (homepage) ---------- */
   about: {
     title: "About me",
-    image: "",                       // e.g. "images/about.jpg"  (leave "" to show the photo placeholder frame)
+    image: { src: "images/about.png", alt: "Halim Adam shaking hands with Principal Liam O'Mahoney at his graduation ceremony in Mungret Community College." },
     bio: [
       "I'm a first-year Immersive Software Engineering student at the University of Limerick with a strong maths foundation (578 Leaving Cert points, H1 in Applied Maths), building in Java and C.",
       "I'm analytical, disciplined and competitive. I placed in two regional IMTA maths quizzes, scored 93% in a modelling project, and I'm now building a robot for a Robocode competition. I'm a reliable team member who takes ownership of the work.",
