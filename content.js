@@ -26,7 +26,7 @@ window.SITE = {
   first: "Halim",
   last: "Adam",
   role: "Immersive Software Engineering student at the University of Limerick",
-  lede: "First-year student who likes problems with a measurable answer, from CPU caches to snooker shots.",
+  lede: "First-year student who enjoys finding solutions, having a challenge, and eating food.",
   photo: "images/pfp.webp",                         // e.g. "images/photo.jpg"  (leave "" to show the photo frame placeholder)
   photoAlt: "Portrait of Halim Adam",
   linkedin: "https://www.linkedin.com/in/halim-adam-swe",   // required by the assignment
@@ -39,14 +39,14 @@ window.SITE = {
     title: "About me",
     image: { src: "images/about.png", alt: "Halim Adam shaking hands with Principal Liam O'Mahoney at his graduation ceremony in Mungret Community College." },
     bio: [
-      "I'm a first-year Immersive Software Engineering student at the University of Limerick with a strong maths foundation (578 Leaving Cert points, H1 in Applied Maths), building in Java and C.",
+      "I'm a first-year Immersive Software Engineering student at the University of Limerick with a strong maths foundation (577 Leaving Cert points, H1 in Applied Maths), building in Java and C.",
       "I'm analytical, disciplined and competitive. I placed in two regional IMTA maths quizzes, scored 93% in a modelling project, and I'm now building a robot for a Robocode competition. I'm a reliable team member who takes ownership of the work.",
-      "✎ Add a short paragraph on what kind of software professional you want to become and how you want to come across to employers."
+      "I want to make a real difference wherever I work, and find solutions that actually improve peoples lives."
     ],
     keySkills: ["Java", "Python", "C", "Git and GitHub", "GitHub Actions", "AWS CDK", "Astro"],
     careerInterests: [
-      "✎ A field or type of work you want to explore",
-      "✎ Another interest, e.g. the kind of residency you hope for"
+      "HealthTech | MedTech",
+      "Startups where I can make a real difference"
     ]
   },
 
