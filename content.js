@@ -63,8 +63,8 @@ window.SITE = {
       {
         name: "Honesty",
         why: "Being honest is what makes us human and allows us to connect with others.",
-        how: "When working on a team, I like to be clear on what I can do, and share my ideas on what we can do better.",
-        example: ""
+        how: "I like to be clear on what I can do, and share my ideas on what we can do better.",
+        example: "Gave honest feedback to my teammates on a Computer Organisation group project."
       },
       {
         name: "Consistency",
