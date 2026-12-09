@@ -62,21 +62,21 @@ window.SITE = {
     values: [
       {
         name: "Honesty",
-        why: "✎ Why does this value matter to you?",
-        how: "✎ How does it shape the way you work with others?",
-        example: "✎ An example that shows it, and how it links to your career goals."
+        why: "Being honest is what makes us human and allows us to connect with others.",
+        how: "When working on a team, I like to be clear on what I can do, and share my ideas on what we can do better.",
+        example: ""
       },
       {
         name: "Consistency",
-        why: "✎ Why does this value matter to you?",
-        how: "✎ How does it shape the way you work with others?",
-        example: "✎ An example."
+        why: "",
+        how: "",
+        example: ""
       },
       {
         name: "Curiousity",
-        why: "✎ Why does this value matter to you?",
-        how: "✎ How does it shape the way you work with others?",
-        example: "✎ An example."
+        why: "",
+        how: "",
+        example: ""
       }
     ],
     /* Evidence from your CV that could back up the values above. Edit or delete. */
