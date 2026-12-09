@@ -212,6 +212,11 @@ main, footer { position: relative; z-index: 1; }
 
 .intro { color: var(--muted); font-size: 1.1rem; max-width: 62ch; margin-bottom: 2em; }
 .sec.alt .intro { margin-left: auto; text-align: right; }
+/* "Learn more" intro: one justified paragraph. Justified only where the column is wide enough to avoid gappy lines;
+   on phones it falls back to the normal left-aligned text. */
+@media (min-width: 861px) {
+  #learn .intro { max-width: 68ch; text-align: justify; text-align-last: right; hyphens: auto; -webkit-hyphens: auto; }
+}
 h3.sub { font-size: 1.3rem; margin: 2.6em 0 1em; }
 .prose p { max-width: 62ch; }
 .prose .lead { font-size: 1.28rem; line-height: 1.55; color: var(--text); }

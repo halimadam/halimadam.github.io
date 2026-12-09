@@ -53,11 +53,7 @@ window.SITE = {
   /* ---------- LEARN MORE (values and strengths) ---------- */
   learn: {
     title: "Learn more",
-    intro: [
-         "As someone who hadn't held much interest in software until starting at ISE, I'm aiming to grow as much as possible, and learn everything I can about software and programming.",
-         "Coming from a family of doctors and nurses, I have decided to take a different path in life and pursue something I find to be a challenge.",
-         "I have always had a variety of interests as I grew up, from learning different languages (not programming ones!) to playing all kinds of sport, so becoming a software engineer is just a new chapter in my life."
-    ],
+    intro: "As someone who hadn't held much interest in software until starting at ISE, I'm aiming to grow as much as possible, and learn everything I can about software and programming. Coming from a family of doctors and nurses, I have decided to take a different path in life and pursue something I find to be a challenge. I have always had a variety of interests as I grew up, from learning different languages (not programming ones!) to playing all kinds of sport, so becoming a software engineer is just a new chapter in my life.",
     strengths: [
       { name: "Analytical", note: "✎ A moment where this showed up (e.g. the snooker modelling project)." },
       { name: "Disciplined", note: "✎ An example." },
