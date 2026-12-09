@@ -55,25 +55,25 @@ window.SITE = {
     title: "Learn more",
     intro: "As someone who hadn't held much interest in software until starting at ISE, I'm aiming to grow as much as possible, and learn everything I can about software and programming. Coming from a family of doctors and nurses, I have decided to take a different path in life and pursue something I find to be a challenge. I have always had a variety of interests as I grew up, from learning different languages (not programming ones!) to playing all kinds of sport, so becoming a software engineer is just a new chapter in my life.",
     strengths: [
-      { name: "Analytical", note: "✎ A moment where this showed up (e.g. the snooker modelling project)." },
-      { name: "Disciplined", note: "✎ An example." },
-      { name: "Takes ownership", note: "✎ An example." }
+      { name: "Analytical", note: "Snooker modelling project - Applied Mathemetics" },
+      { name: "Disciplined", note: "Consistent home workouts and calorie tracking" },
+      { name: "Takes ownership", note: "" }
     ],
     values: [
       {
-        name: "✎ Value 1",
+        name: "Honesty",
         why: "✎ Why does this value matter to you?",
         how: "✎ How does it shape the way you work with others?",
         example: "✎ An example that shows it, and how it links to your career goals."
       },
       {
-        name: "✎ Value 2",
+        name: "Consistency",
         why: "✎ Why does this value matter to you?",
         how: "✎ How does it shape the way you work with others?",
         example: "✎ An example."
       },
       {
-        name: "✎ Value 3",
+        name: "Curiousity",
         why: "✎ Why does this value matter to you?",
         how: "✎ How does it shape the way you work with others?",
         example: "✎ An example."
@@ -81,7 +81,7 @@ window.SITE = {
     ],
     /* Evidence from your CV that could back up the values above. Edit or delete. */
     evidence: [
-      { title: "IMTA regional maths quizzes", text: "Placed 2nd (Junior Cert, top four in my class) and 3rd (Leaving Cert) as part of a school team, and won trophies and badges. It taught me teamwork under time pressure." },
+      { title: "IMTA regional maths quizzes", text: "Placed 2nd (Junior Cert) and 3rd (Leaving Cert) as part of a school team, and won trophies and badges. It taught me teamwork under time pressure." },
       { title: "Hardware Analysis Tool", text: "A team Java project where I built the memory hierarchy explorer. ✎ What did you learn about working in a team?" }
     ]
   },
