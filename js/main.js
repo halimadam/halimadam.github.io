@@ -166,7 +166,7 @@
   function buildLearn() {
     var L = C.learn; if (!L) return null;
     return section('learn', 'Learn more', L.title || 'Learn more',
-      P(L.intro, 'intro'),
+      (Array.isArray(L.intro) ? L.intro : [L.intro]).map(function (t) { return P(t, 'intro'); }),
       has(L.strengths) ? h('div', { class: 'statements' }, L.strengths.map(function (s, i) {
         return h('div', { class: 'statement reveal' }, h('span', { class: 'big-no' }, pad(i + 1)), h('h3', null, T(s.name)), P(s.note));
       })) : null,
