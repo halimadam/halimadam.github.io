@@ -41,7 +41,7 @@ window.SITE = {
     bio: [
       "I'm a first-year Immersive Software Engineering student at the University of Limerick with a strong maths foundation (577 Leaving Cert points, H1 in Applied Maths), building in Java and C.",
       "I'm analytical, disciplined and competitive. I placed in two regional IMTA maths quizzes, scored 93% in a modelling project, and I'm now building a robot for a Robocode competition. I'm a reliable team member who takes ownership of the work.",
-      "I want to make a real difference wherever I work, and find solutions that actually improve peoples lives."
+      "I want to make an impact wherever I work, and find solutions that actually improve peoples lives."
     ],
     keySkills: ["Java", "Python", "C", "Git and GitHub", "GitHub Actions", "AWS CDK", "Astro"],
     careerInterests: [
@@ -53,7 +53,11 @@ window.SITE = {
   /* ---------- LEARN MORE (values and strengths) ---------- */
   learn: {
     title: "Learn more",
-    intro: "✎ A short introduction to who you are as a professional: your strengths and what drives you.",
+    intro: [
+         "As someone who hadn't held much interest in software until starting at ISE, I'm aiming to grow as much as possible, and learn everything I can about software and programming." 
+         "Coming from a family of doctors and nurses, I have decided to take a different path in life and pursue something I find to be a challenege.",
+         "I have always had a variety of interests as I grew up, from learning different languages (not programming ones!) to playing all kinds of sport, so becoming a software engineer is just a new chapter in my life."
+   ]
     strengths: [
       { name: "Analytical", note: "✎ A moment where this showed up (e.g. the snooker modelling project)." },
       { name: "Disciplined", note: "✎ An example." },
