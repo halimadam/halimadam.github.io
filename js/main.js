@@ -666,6 +666,37 @@
   }
   soundBtn.addEventListener('click', function () { setSound(!soundOn); });
 
+  /* ---------- contact box: a glow that follows the pointer ----------
+     The glow eases toward the pointer each frame, so it flows after the mouse instead of jumping.
+     Mouse and pen only: touch screens have no hover, so they keep the resting glow. */
+  (function () {
+    var box = $('.cta'); if (!box) return;
+    var tx = 0, ty = 0, cx = 0, cy = 0, raf = 0, last = 0;
+    function loop(now) {
+      var dt = last ? Math.min(now - last, 64) : 16; last = now;
+      var k = reduceMotion() ? 1 : 1 - Math.exp(-dt / 90);        /* time-based easing: same feel at any frame rate */
+      cx += (tx - cx) * k; cy += (ty - cy) * k;
+      box.style.setProperty('--mx', cx.toFixed(1) + 'px');
+      box.style.setProperty('--my', cy.toFixed(1) + 'px');
+      if (Math.abs(tx - cx) > 0.3 || Math.abs(ty - cy) > 0.3) raf = requestAnimationFrame(loop);
+      else { raf = 0; last = 0; }
+    }
+    function aim(e) {
+      var r = box.getBoundingClientRect();
+      tx = e.clientX - r.left; ty = e.clientY - r.top;
+      if (!raf) raf = requestAnimationFrame(loop);
+    }
+    box.addEventListener('pointerenter', function (e) {
+      if (e.pointerType === 'touch') return;
+      var r = box.getBoundingClientRect();
+      tx = cx = e.clientX - r.left; ty = cy = e.clientY - r.top;   /* start under the pointer, then trail it */
+      box.style.setProperty('--mx', cx.toFixed(1) + 'px'); box.style.setProperty('--my', cy.toFixed(1) + 'px');
+      box.classList.add('glow');
+    });
+    box.addEventListener('pointermove', function (e) { if (e.pointerType !== 'touch') aim(e); });
+    box.addEventListener('pointerleave', function () { box.classList.remove('glow'); });
+  })();
+
   /* ---------- start ---------- */
   toRest(); onScroll();
   if (location.hash && doc.getElementById(location.hash.slice(1))) {
