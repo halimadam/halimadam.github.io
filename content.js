@@ -57,7 +57,7 @@ window.SITE = {
     strengths: [
       { name: "Analytical", note: "Snooker modelling project - Applied Mathemetics" },
       { name: "Disciplined", note: "Consistent home workouts and calorie tracking" },
-      { name: "Takes ownership", note: "" }
+      { name: "Takes ownership", note: "Tines hackathon - homepage for VolunteerHub" }
     ],
     values: [
       {
