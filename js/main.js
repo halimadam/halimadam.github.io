@@ -193,9 +193,9 @@
         return h('div', { class: 'skillrow reveal' }, h('h3', null, T(g.group)), chips(g.items));
       })) : null,
       h('div', { class: 'grid g2 tl' },
-        has(K.education) ? h('div', { class: 'reveal' }, h('h3', { class: 'sub' }, 'Education'), timeline(K.education)) : null,
-        (has(K.experience) || has(K.certificates)) ? h('div', { class: 'reveal' }, h('h3', { class: 'sub' }, 'Experience'), has(K.experience) ? timeline(K.experience) : null,
-          has(K.certificates) ? h('div', null, h('h3', { class: 'sub' }, 'Certificates'), timeline(K.certificates)) : null) : null
+        (has(K.education) || has(K.certificates)) ? h('div', { class: 'reveal' }, h('h3', { class: 'sub' }, 'Education'), has(K.education) ? timeline(K.education) : null,
+          has(K.certificates) ? h('div', null, h('h3', { class: 'sub' }, 'Certificates'), timeline(K.certificates)) : null) : null,
+        has(K.experience) ? h('div', { class: 'reveal' }, h('h3', { class: 'sub' }, 'Experience'), timeline(K.experience)) : null
       ));
   }
 

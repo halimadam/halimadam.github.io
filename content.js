@@ -105,7 +105,8 @@ window.SITE = {
       { title: "Retail placement (Transition Year)", where: "Ryan's Raheen Centra", when: "Jan 2024", note: "One-week placement. Trusted on day one to serve customers at the till, and stocked shelves." }
     ],
     certificates: [
-      { title: "LCETB Culinary Certificate", when: "Transition Year" }
+      { title: "LCETB Culinary Certificate", when: "Transition Year" },
+      { title: "CPR Certificate", when: "Transition Year" }
     ]
   },
 
