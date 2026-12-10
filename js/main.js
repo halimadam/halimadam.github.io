@@ -124,16 +124,20 @@
     var photo = has(C.photo)
       ? h('img', { src: C.photo, alt: C.photoAlt || '', width: 480, height: 600, fetchpriority: 'high', decoding: 'async' })
       : h('div', { class: 'photo-ph', 'aria-label': 'Space for a photo' }, h('span', null, 'photo soon'));
-    var art = h('div', { class: 'hero-art', 'aria-hidden': 'true', html:
-      '<div class="hero-glow"></div>' +
-      '<div class="moon" data-speed="0.10">' +
-        '<svg class="moon-spin" id="moon-spin" viewBox="0 0 200 200">' +
-          '<defs><clipPath id="moon-clip"><circle cx="100" cy="100" r="100"/></clipPath></defs>' +
-          '<g clip-path="url(#moon-clip)"><rect width="200" height="200" fill="#E6B78C"/>' +
-          '<g fill="none" stroke="#2C3531" stroke-opacity=".85" stroke-width="3.6" stroke-linecap="round">' +
-            '<path d="M100 -2V202"/><path d="M-2 100H202"/><path d="M34 22C70 64 70 136 34 178"/><path d="M166 22C130 64 130 136 166 178"/>' +
-          '</g></g>' +
-        '</svg><i class="moon-shade"></i></div>' });
+    var art = h('div', { class: 'hero-art', html:
+      '<div class="hero-glow" aria-hidden="true"></div>' +
+      '<a class="moon" href="/play" data-speed="0.10" aria-label="Play basketball mini-game">' +
+        '<span class="moon-ball" aria-hidden="true">' +
+          '<svg class="moon-spin" id="moon-spin" viewBox="0 0 200 200">' +
+            '<defs><clipPath id="moon-clip"><circle cx="100" cy="100" r="100"/></clipPath></defs>' +
+            '<g clip-path="url(#moon-clip)"><rect width="200" height="200" fill="#E6B78C"/>' +
+            '<g fill="none" stroke="#2C3531" stroke-opacity=".85" stroke-width="3.6" stroke-linecap="round">' +
+              '<path d="M100 -2V202"/><path d="M-2 100H202"/><path d="M34 22C70 64 70 136 34 178"/><path d="M166 22C130 64 130 136 166 178"/>' +
+            '</g></g>' +
+          '</svg><i class="moon-shade"></i>' +
+        '</span>' +
+        '<span class="moon-tip" aria-hidden="true">Click to play</span>' +
+      '</a>' });
     return h('section', { id: 'top', class: 'hero' },
       art,
       h('div', { class: 'photo', id: 'photo' }, photo),

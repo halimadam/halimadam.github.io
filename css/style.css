@@ -142,14 +142,20 @@ main, footer { position: relative; z-index: 1; }
 
 /* ---------- hero ---------- */
 .hero { position: relative; min-height: 100vh; min-height: 100svh; overflow: hidden; }
-.hero-art { position: absolute; inset: 0; z-index: 0; -webkit-mask-image: linear-gradient(to bottom, #000 72%, transparent); mask-image: linear-gradient(to bottom, #000 72%, transparent); }
+.hero-art { position: absolute; inset: 0; z-index: 0; pointer-events: none; -webkit-mask-image: linear-gradient(to bottom, #000 72%, transparent); mask-image: linear-gradient(to bottom, #000 72%, transparent); }
 .hero-glow {
   position: absolute; right: -8vw; top: -6vh; width: 62vw; height: 62vw; max-width: 900px; max-height: 900px; border-radius: 50%;
   background: radial-gradient(circle, rgba(17, 100, 102, .5) 0%, rgba(17, 100, 102, .16) 45%, transparent 70%);
 }
 .moon {
   position: absolute; right: clamp(4vw, 9vw, 160px); top: clamp(70px, 13vh, 160px); width: clamp(170px, 27vw, 380px); aspect-ratio: 1; border-radius: 50%;
+  display: block; pointer-events: auto; cursor: pointer; text-decoration: none; color: inherit;
+  -webkit-tap-highlight-color: transparent;
+}
+.moon-ball {
+  position: relative; display: block; width: 100%; height: 100%; border-radius: 50%;
   box-shadow: 0 0 0 1px rgba(255, 255, 255, .06), 0 0 90px rgba(255, 203, 154, .26);
+  transition: transform .32s cubic-bezier(.2, .8, .2, 1), box-shadow .32s ease;
 }
 .moon-spin { position: absolute; inset: 0; width: 100%; height: 100%; will-change: transform; }
 .moon-shade {
@@ -158,7 +164,33 @@ main, footer { position: relative; z-index: 1; }
     radial-gradient(circle at 33% 28%, rgba(255, 244, 230, .62) 0%, rgba(255, 244, 230, 0) 38%),
     radial-gradient(circle at 70% 76%, rgba(26, 33, 31, 0) 36%, rgba(26, 33, 31, .62) 100%);
 }
-.moon::after { content: ""; position: absolute; inset: -14px; border-radius: 50%; border: 1px solid rgba(42, 166, 163, .45); }
+.moon-ball::after {
+  content: ""; position: absolute; inset: -14px; border-radius: 50%; border: 1px solid rgba(42, 166, 163, .45);
+  transition: border-color .32s ease, transform .32s cubic-bezier(.2, .8, .2, 1);
+}
+.moon-tip {
+  position: absolute; left: 50%; bottom: -10px; z-index: 2;
+  transform: translateX(-50%) translateY(6px);
+  padding: 6px 14px; border-radius: 999px; white-space: nowrap;
+  font-family: var(--f-head); font-size: .84rem; font-weight: 600; letter-spacing: .04em;
+  color: var(--peach); background: rgba(26, 33, 31, .92);
+  border: 1px solid rgba(255, 203, 154, .55);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, .45), 0 0 18px rgba(255, 203, 154, .18);
+  opacity: 0; pointer-events: none;
+  transition: opacity .22s ease, transform .25s cubic-bezier(.2, .8, .2, 1);
+}
+.moon:hover .moon-ball, .moon:focus-visible .moon-ball {
+  transform: scale(1.045);
+  box-shadow: 0 0 0 1px rgba(255, 203, 154, .35), 0 0 115px rgba(255, 203, 154, .46), 0 0 38px rgba(42, 166, 163, .3);
+}
+.moon:hover .moon-ball::after, .moon:focus-visible .moon-ball::after {
+  border-color: rgba(255, 203, 154, .75);
+}
+.moon:hover .moon-tip, .moon:focus-visible .moon-tip {
+  opacity: 1; transform: translateX(-50%) translateY(0);
+}
+.moon:focus-visible { outline: none; }
+.moon:focus-visible .moon-ball { outline: 2px solid var(--peach); outline-offset: 18px; }
 
 .photo {
   position: absolute; z-index: 2; left: clamp(14px, 2.6vw, 48px); top: clamp(60px, 7.5vh, 100px);
@@ -171,8 +203,9 @@ main, footer { position: relative; z-index: 1; }
   background: radial-gradient(circle at 50% 38%, #3f524b 0 18%, transparent 19%), radial-gradient(ellipse at 50% 100%, #3f524b 0 42%, transparent 43%), var(--panel-2); }
 
 .hero-copy {
-  position: relative; z-index: 3; padding: clamp(96px, 18vh, 190px) var(--gut) 170px clamp(var(--gut), 6.5vw, 96px); max-width: 980px; will-change: transform;
+  position: relative; z-index: 3; padding: clamp(96px, 18vh, 190px) var(--gut) 170px clamp(var(--gut), 6.5vw, 96px); max-width: 980px; will-change: transform; pointer-events: none;
 }
+.hero-copy > * { pointer-events: auto; }
 .name {
   font-family: var(--f-bubble); font-weight: 700; font-size: clamp(4.2rem, min(16.5vw, 20vh), 11rem); line-height: .9; letter-spacing: .01em;
   margin: 0 0 .22em; color: #D1E8E2; filter: url(#bubble); display: inline-block; padding: 0 .12em .12em 0; transform: translateZ(0);
@@ -184,7 +217,8 @@ main, footer { position: relative; z-index: 1; }
 .name .name-2 { margin-left: .5em; }
 .role { font: 600 clamp(1.05rem, 2.2vw, 1.4rem)/1.35 var(--f-head); margin: 0 0 .4em; max-width: 30ch; }
 .lede { color: var(--muted); max-width: 40ch; font-size: 1.1rem; }
-.hero-links { display: flex; flex-wrap: wrap; gap: 12px; margin: 1.4em 0 0; }
+.hero-links { display: flex; flex-wrap: wrap; gap: 12px; margin: 1.4em 0 0; pointer-events: none; }
+.hero-links a { pointer-events: auto; }
 
 .btn {
   display: inline-block; font-family: var(--f-head); font-weight: 600; text-decoration: none; color: var(--text);

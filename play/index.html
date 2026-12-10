@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Play | Halim Adam</title>
+  <meta name="description" content="Interactive basketball navigation mini-game for Halim Adam's portfolio. Shoot a hoop to jump straight to any section.">
+  <meta name="theme-color" content="#1a211f">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@400;500;600&family=Chakra+Petch:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/play/play.css">
+</head>
+<body>
+  <header class="play-bar">
+    <div class="play-hud">
+      <span class="play-brand">Halim Adam</span>
+      <span class="play-hint" id="play-hint">Pull back &amp; release to shoot into a section</span>
+    </div>
+    <a class="back-btn" id="back-btn" href="/">
+      <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M12.5 4.5L7 10l5.5 5.5"/>
+      </svg>
+      <span>Back to Portfolio</span>
+      <kbd class="esc-key">Esc</kbd>
+    </a>
+  </header>
+
+  <main class="stage">
+    <canvas id="court" aria-label="Basketball mini-game: drag back from the ball and release to shoot at a portfolio section hoop"></canvas>
+    <div id="sr-status" class="sr-only" aria-live="polite"></div>
+  </main>
+
+  <script src="/content.js"></script>
+  <script src="/play/play.js"></script>
+</body>
+</html>
