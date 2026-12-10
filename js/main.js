@@ -136,7 +136,6 @@
             '</g></g>' +
           '</svg><i class="moon-shade"></i>' +
         '</span>' +
-        '<span class="moon-tip" aria-hidden="true">Click to play</span>' +
       '</a>' });
     return h('section', { id: 'top', class: 'hero' },
       art,
@@ -509,8 +508,9 @@
      0 to about half: the blade slides out of the saya.
      Second half: the sword swings upright, the saya slips away to the left, and the blade ends
      embedded along the right edge. Units below are the sword's own drawing units. */
-  var swordEl = $('#kt-sword'), sayaEl = $('#kt-saya'), glintEl = $('#kt-glint'), docked = false;
+  var swordEl = $('#kt-sword'), sayaEl = $('#kt-saya'), glintEl = $('#kt-glint'), docked = false, katanaTransitioning = false;
   function katanaFrame(y) {
+    if (katanaTransitioning) return;
     var W = innerWidth, vh = innerHeight;
     var u = clamp(y / (vh * 0.95), 0, 1), a, b;
     if (reduceMotion()) { a = u > 0.25 ? 1 : 0; b = u > 0.5 ? 1 : 0; }
@@ -702,6 +702,241 @@
   })();
 
   /* ---------- start ---------- */
+  var moonLink = $('.moon'), moonBall = $('.moon-ball'), katanaWrap = $('#katana');
+  var slashOverlay = null, slashVeil = null, slashRaf = 0;
+
+  function resetPlayTransition() {
+    if (slashRaf) cancelAnimationFrame(slashRaf);
+    slashRaf = 0;
+    katanaTransitioning = false;
+    if (katanaWrap) katanaWrap.classList.remove('slashing');
+    if (moonLink) moonLink.classList.remove('slashed');
+    if (swordEl) swordEl.style.opacity = '';
+    if (slashOverlay) { slashOverlay.remove(); slashOverlay = null; }
+    if (slashVeil) { slashVeil.remove(); slashVeil = null; }
+  }
+
+  function startKatanaPlayTransition() {
+    if (katanaTransitioning) return;
+    katanaTransitioning = true;
+    if (katanaWrap) katanaWrap.classList.add('slashing');
+
+    var W = innerWidth, vh = innerHeight, dpr = Math.min(window.devicePixelRatio || 1, 2);
+    var y = scrollY, u = clamp(y / (vh * 0.95), 0, 1);
+    var a0 = eIO(clamp(u / 0.52, 0, 1)), b0 = eIO(clamp((u - 0.5) / 0.5, 0, 1));
+    var sx = Math.max(14, W * 0.03);
+    var s0 = clamp((W * 0.94 - sx) / 1698, 0.3, 0.85);
+    var sy = vh - Math.max(58, vh * 0.09);
+    var narrow = W < 900;
+    var sd = clamp((vh - 92 - 90) / 976, 0.28, narrow ? 0.4 : 0.62);
+    var xD = narrow ? W - 2 : W - 10 - 26 * sd, yD = 92 + 976 * sd;
+
+    var startTipX = lerp(sx + 22 * s0 + a0 * 700 * s0, xD, b0);
+    var startTipY = lerp(sy, yD, b0);
+    var startAng = -90 * b0;
+    var startScale = lerp(s0, sd, b0);
+    var unsheathedTipX = sx + 22 * s0 + 700 * s0;
+
+    var rect = (moonBall || moonLink).getBoundingClientRect();
+    var cx = rect.left + rect.width / 2;
+    var cy = rect.top + rect.height / 2;
+    var R = rect.width / 2;
+    var slashScale = clamp(R / 155, 0.48, 0.82);
+
+    var windTip = { x: cx + R * 1.12, y: cy - R * 1.18, a: -18, s: slashScale };
+    var endTip = { x: cx - R * 2.15, y: cy + R * 1.62, a: -62, s: slashScale * 1.06 };
+    var settleTip = { x: endTip.x - R * 0.28, y: endTip.y + R * 0.22, a: -66, s: endTip.s };
+
+    slashVeil = doc.createElement('div');
+    slashVeil.className = 'slash-veil';
+    doc.body.appendChild(slashVeil);
+
+    slashOverlay = doc.createElement('canvas');
+    slashOverlay.className = 'slash-fx';
+    slashOverlay.width = Math.round(W * dpr);
+    slashOverlay.height = Math.round(vh * dpr);
+    doc.body.appendChild(slashOverlay);
+    var fctx = slashOverlay.getContext('2d');
+    fctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    var sparks = [], slashArcAlpha = 0, ringR = R * 0.35, ringAlpha = 0, impacted = false;
+    var slashAngle = Math.atan2(endTip.y - windTip.y, endTip.x - windTip.x);
+
+    function spawnSlashParticles() {
+      slashArcAlpha = 1;
+      ringAlpha = 0.95;
+      var dirX = Math.cos(slashAngle), dirY = Math.sin(slashAngle);
+      for (var i = 0; i < 80; i++) {
+        var along = (Math.random() - 0.5) * R * 2.3;
+        var spread = (Math.random() - 0.5) * R * 0.32;
+        var px = cx + dirX * along - dirY * spread;
+        var py = cy + dirY * along + dirX * spread;
+        var velAlong = (0.35 + Math.random() * 0.95) * (180 + Math.random() * 340);
+        var velPerp = (Math.random() - 0.5) * 260;
+        var paletteRoll = Math.random();
+        var color = paletteRoll < 0.45 ? '255,230,201' : paletteRoll < 0.85 ? '255,203,154' : paletteRoll < 0.95 ? '217,176,140' : '42,166,163';
+        sparks.push({
+          x: px, y: py,
+          vx: dirX * velAlong - dirY * velPerp,
+          vy: dirY * velAlong + dirX * velPerp - 35,
+          r: 1.5 + Math.random() * 3.4,
+          life: 0,
+          maxLife: 1.75 + Math.random() * 0.55,
+          twinkle: Math.random() * Math.PI * 2,
+          color: color
+        });
+      }
+    }
+
+    var t0 = performance.now(), prevNow = t0;
+    var TOTAL_S = 2.75;
+
+    function frame(now) {
+      var dt = Math.min((now - prevNow) / 1000, 0.05);
+      prevNow = now;
+      var t = (now - t0) / 1000;
+
+      /* sword & saya choreography */
+      var curX, curY, curA, curS, swordAlpha = 1, glow = 0.7;
+      if (t < 0.42) {
+        var u1 = eIO(t / 0.42);
+        var sayaOp = (1 - b0) * (1 - u1);
+        sayaEl.style.transform = 'translate3d(' + (sx - u1 * (sx + 540 * s0)).toFixed(1) + 'px,' + (sy + u1 * 32).toFixed(1) + 'px,0) scale(' + s0.toFixed(4) + ')';
+        sayaEl.style.opacity = sayaOp.toFixed(3);
+        sayaEl.style.visibility = sayaOp <= 0.01 ? 'hidden' : 'visible';
+
+        curX = lerp(startTipX, unsheathedTipX, u1);
+        curY = startTipY;
+        curA = startAng;
+        curS = startScale;
+        glow = 0.35 + u1 * 0.65;
+        glintEl.setAttribute('opacity', '1');
+        glintEl.setAttribute('x', (650 * (1 - u1)).toFixed(1));
+      } else if (t < 0.72) {
+        sayaEl.style.visibility = 'hidden';
+        var u2 = eIO((t - 0.42) / 0.30);
+        curX = lerp(unsheathedTipX, windTip.x, u2);
+        curY = lerp(startTipY, windTip.y, u2);
+        curA = lerp(startAng, windTip.a, u2);
+        curS = lerp(startScale, windTip.s, u2);
+        glow = 0.9;
+        glintEl.setAttribute('opacity', '1');
+        glintEl.setAttribute('x', (180 * u2).toFixed(1));
+      } else if (t < 0.96) {
+        var u3 = 1 - Math.pow(1 - clamp((t - 0.72) / 0.24, 0, 1), 3);
+        curX = lerp(windTip.x, endTip.x, u3);
+        curY = lerp(windTip.y, endTip.y, u3);
+        curA = lerp(windTip.a, endTip.a, u3);
+        curS = lerp(windTip.s, endTip.s, u3);
+        glow = 1.25;
+        glintEl.setAttribute('opacity', '1');
+        glintEl.setAttribute('x', (600 * u3).toFixed(1));
+
+        if (!impacted && u3 >= 0.36) {
+          impacted = true;
+          if (moonLink) moonLink.classList.add('slashed');
+          spawnSlashParticles();
+        }
+      } else {
+        var u4 = clamp((t - 0.96) / 0.7, 0, 1);
+        var easeOut = 1 - Math.pow(1 - u4, 2);
+        curX = lerp(endTip.x, settleTip.x, easeOut);
+        curY = lerp(endTip.y, settleTip.y, easeOut);
+        curA = lerp(endTip.a, settleTip.a, easeOut);
+        curS = settleTip.s;
+        glow = Math.max(0.2, 1.1 - u4 * 0.9);
+        swordAlpha = clamp(1 - (t - 1.5) / 0.65, 0, 1);
+        glintEl.setAttribute('opacity', swordAlpha > 0.1 ? '0.6' : '0');
+      }
+
+      swordEl.style.opacity = swordAlpha.toFixed(3);
+      swordEl.style.transform = 'translate3d(' + curX.toFixed(1) + 'px,' + curY.toFixed(1) + 'px,0) rotate(' + curA.toFixed(2) + 'deg) scale(' + curS.toFixed(4) + ')';
+      swordEl.style.filter = 'drop-shadow(0 6px 12px rgba(0,0,0,.5)) drop-shadow(0 0 ' + (glow * 16).toFixed(1) + 'px rgba(255,203,154,' + Math.min(1, glow * 0.75).toFixed(2) + '))';
+
+      /* dark emerald screen transition */
+      if (t > 2.05) {
+        slashVeil.style.opacity = eIO(clamp((t - 2.05) / 0.62, 0, 1)).toFixed(3);
+      }
+
+      /* gold slash arc + 2-second gold particle canvas */
+      fctx.clearRect(0, 0, W, vh);
+      if (slashArcAlpha > 0.01) {
+        slashArcAlpha = Math.max(0, slashArcAlpha - dt * 1.75);
+        fctx.save();
+        fctx.translate(cx, cy);
+        fctx.rotate(slashAngle);
+        var arcLen = R * 3.1;
+        var grad = fctx.createLinearGradient(-arcLen / 2, 0, arcLen / 2, 0);
+        grad.addColorStop(0, 'rgba(255,203,154,0)');
+        grad.addColorStop(0.5, 'rgba(255,244,226,' + slashArcAlpha.toFixed(3) + ')');
+        grad.addColorStop(1, 'rgba(255,203,154,0)');
+        fctx.strokeStyle = grad;
+        fctx.shadowColor = 'rgba(255,203,154,' + slashArcAlpha.toFixed(3) + ')';
+        fctx.shadowBlur = 24;
+        fctx.lineWidth = 4.5 * slashArcAlpha;
+        fctx.beginPath();
+        fctx.moveTo(-arcLen / 2, 0);
+        fctx.lineTo(arcLen / 2, 0);
+        fctx.stroke();
+        fctx.restore();
+      }
+
+      if (ringAlpha > 0.01) {
+        ringR += (R * 2.5 - ringR) * (1 - Math.exp(-dt * 4.5));
+        ringAlpha = Math.max(0, ringAlpha - dt * 1.15);
+        fctx.save();
+        fctx.beginPath();
+        fctx.arc(cx, cy, ringR, 0, Math.PI * 2);
+        fctx.strokeStyle = 'rgba(255,203,154,' + ringAlpha.toFixed(3) + ')';
+        fctx.lineWidth = 2.2;
+        fctx.stroke();
+        fctx.restore();
+      }
+
+      for (var i = sparks.length - 1; i >= 0; i--) {
+        var sp = sparks[i];
+        sp.life += dt;
+        if (sp.life >= sp.maxLife) { sparks.splice(i, 1); continue; }
+        sp.vx *= Math.exp(-dt * 1.45);
+        sp.vy = sp.vy * Math.exp(-dt * 1.35) + 46 * dt;
+        sp.x += sp.vx * dt;
+        sp.y += sp.vy * dt;
+        var prog = sp.life / sp.maxLife;
+        var fade = (1 - prog * prog) * (0.68 + 0.32 * Math.sin(sp.life * 14 + sp.twinkle));
+        fctx.save();
+        fctx.shadowColor = 'rgba(' + sp.color + ',' + fade.toFixed(3) + ')';
+        fctx.shadowBlur = 10;
+        fctx.fillStyle = 'rgba(' + sp.color + ',' + clamp(fade, 0, 1).toFixed(3) + ')';
+        fctx.beginPath();
+        fctx.arc(sp.x, sp.y, sp.r * (1 - prog * 0.45), 0, Math.PI * 2);
+        fctx.fill();
+        fctx.restore();
+      }
+
+      if (t < TOTAL_S) {
+        slashRaf = requestAnimationFrame(frame);
+      } else {
+        window.location.href = '/play';
+      }
+    }
+
+    slashRaf = requestAnimationFrame(frame);
+  }
+
+  if (moonLink) {
+    moonLink.addEventListener('click', function (e) {
+      if (reduceMotion()) return;
+      e.preventDefault();
+      startKatanaPlayTransition();
+    });
+  }
+  addEventListener('pageshow', function (e) {
+    if (e.persisted || katanaTransitioning) {
+      resetPlayTransition();
+      onScroll();
+    }
+  });
+
   toRest(); onScroll();
   if (location.hash && doc.getElementById(location.hash.slice(1))) {
     var id = location.hash.slice(1);

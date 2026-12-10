@@ -114,6 +114,7 @@ main, footer { position: relative; z-index: 1; }
 
 /* ---------- katana: sheathed at the bottom of the landing page, drawn on scroll, embedded on the right ---------- */
 .katana { position: fixed; left: 0; top: 0; width: 0; height: 0; z-index: 38; pointer-events: none; }
+.katana.slashing { z-index: 65; }
 .katana svg { position: fixed; left: 0; top: 0; margin-top: -34px; overflow: visible; will-change: transform; transform-origin: 0 34px; }
 .kt-saya { filter: drop-shadow(0 6px 10px rgba(0, 0, 0, .45)); }
 .kt-sword { filter: drop-shadow(0 4px 8px rgba(0, 0, 0, .45)); }
@@ -168,29 +169,23 @@ main, footer { position: relative; z-index: 1; }
   content: ""; position: absolute; inset: -14px; border-radius: 50%; border: 1px solid rgba(42, 166, 163, .45);
   transition: border-color .32s ease, transform .32s cubic-bezier(.2, .8, .2, 1);
 }
-.moon-tip {
-  position: absolute; left: 50%; bottom: -10px; z-index: 2;
-  transform: translateX(-50%) translateY(6px);
-  padding: 6px 14px; border-radius: 999px; white-space: nowrap;
-  font-family: var(--f-head); font-size: .84rem; font-weight: 600; letter-spacing: .04em;
-  color: var(--peach); background: rgba(26, 33, 31, .92);
-  border: 1px solid rgba(255, 203, 154, .55);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, .45), 0 0 18px rgba(255, 203, 154, .18);
-  opacity: 0; pointer-events: none;
-  transition: opacity .22s ease, transform .25s cubic-bezier(.2, .8, .2, 1);
-}
 .moon:hover .moon-ball, .moon:focus-visible .moon-ball {
-  transform: scale(1.045);
-  box-shadow: 0 0 0 1px rgba(255, 203, 154, .35), 0 0 115px rgba(255, 203, 154, .46), 0 0 38px rgba(42, 166, 163, .3);
+  transform: scale(1.055);
+  box-shadow: 0 0 0 1px rgba(255, 203, 154, .38), 0 0 120px rgba(255, 203, 154, .5), 0 0 42px rgba(42, 166, 163, .34);
 }
 .moon:hover .moon-ball::after, .moon:focus-visible .moon-ball::after {
-  border-color: rgba(255, 203, 154, .75);
+  border-color: rgba(255, 203, 154, .78);
 }
-.moon:hover .moon-tip, .moon:focus-visible .moon-tip {
-  opacity: 1; transform: translateX(-50%) translateY(0);
+.moon.slashed .moon-ball {
+  transform: scale(1.16);
+  opacity: 0;
+  filter: brightness(1.45);
+  transition: transform .42s cubic-bezier(.2, .8, .2, 1), opacity .42s ease, filter .2s ease;
 }
 .moon:focus-visible { outline: none; }
 .moon:focus-visible .moon-ball { outline: 2px solid var(--peach); outline-offset: 18px; }
+.slash-veil { position: fixed; inset: 0; z-index: 68; pointer-events: none; background: #1a211f; opacity: 0; }
+.slash-fx { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 70; pointer-events: none; }
 
 .photo {
   position: absolute; z-index: 2; left: clamp(14px, 2.6vw, 48px); top: clamp(60px, 7.5vh, 100px);

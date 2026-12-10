@@ -9,7 +9,21 @@
     return window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   };
 
-  /* ---------- portfolio sections (synced with content.js / main.js) ---------- */
+  /* ---------- portfolio sections & 1-line preview descriptions ---------- */
+  var SUMMARIES = {
+    about: 'ISE student at UL — background, key skills & career interests',
+    learn: 'Core strengths, guiding values & teamwork evidence',
+    know: 'Java, Python, C, DevOps tools, education & experience',
+    projects: 'Robocode, Hardware Analysis Tool, CI/CD Blog & Snooker Modelling',
+    talks: 'Notes & reflections from guest speakers and industry talks',
+    industry: 'Reflections from Career Connect & employer networking',
+    beyond: 'Activities, volunteering & leadership outside the classroom',
+    year: 'First-year growth, required toolkits & STAR reflections',
+    next: '12-month goals & curated reading and learning resources',
+    hobbies: 'Basketball, table tennis, pool, reading, anime & chess',
+    contact: 'Connect on LinkedIn, GitHub or email'
+  };
+
   function buildSections() {
     var C = window.SITE || {};
     var has = function (v) {
@@ -31,7 +45,7 @@
     if (C.contact) list.push({ id: 'contact', label: 'Contact' });
 
     if (list.length <= 1) {
-      return [
+      list = [
         { id: 'about', label: 'About' },
         { id: 'learn', label: 'Learn more' },
         { id: 'know', label: 'What I know' },
@@ -45,30 +59,36 @@
         { id: 'contact', label: 'Contact' }
       ];
     }
-    return list;
+
+    return list.map(function (sec) {
+      return { id: sec.id, label: sec.label, summary: SUMMARIES[sec.id] || ('Jump to ' + sec.label) };
+    });
   }
 
   var SECTIONS = buildSections();
 
   /* ---------- state & layout constants ---------- */
   var DT = 1 / 120;
-  var POST_R = 4;
+  var POST_R = 4.5;
   var MIN_PULL = 14;
+  var BOB_SPEED = 0.95;
 
   var W = 0;
   var H = 0;
   var dpr = 1;
   var G = 1400;
-  var ballR = 17;
-  var maxPull = 140;
-  var maxSpeed = 1650;
+  var ballR = 20;
+  var maxPull = 135;
+  var maxSpeed = 1750;
   var launchX = 0;
   var launchY = 0;
+  var bobAmp = 6;
 
   var hoops = [];
   var streaks = [];
   var particles = [];
   var rings = [];
+  var trail = [];
 
   var gameState = 'ready'; // 'ready' | 'flying' | 'scored'
   var ball = { x: 0, y: 0, vx: 0, vy: 0, angle: 0, omega: 0, alpha: 1 };
@@ -87,6 +107,7 @@
   var swishTime = 0;
   var navigated = false;
   var idleTime = 0;
+  var physicsTime = 0;
   var physicsAcc = 0;
   var lastFrame = 0;
 
@@ -98,7 +119,12 @@
     return a + (b - a) * t;
   }
 
-  /* ---------- responsive court & hoop layout ---------- */
+  function hoopYAt(hp, timeSec) {
+    var amp = reduceMotion() ? 0 : bobAmp;
+    return hp.baseY + Math.sin(timeSec * BOB_SPEED + hp.bobPhase) * amp;
+  }
+
+  /* ---------- responsive two-tier semi-circular hoop layout ---------- */
   function layout() {
     dpr = Math.min(window.devicePixelRatio || 1, 2);
     W = window.innerWidth;
@@ -108,54 +134,56 @@
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
     var n = SECTIONS.length;
-    var rows;
-    if (W >= 960) {
-      rows = [SECTIONS.slice(0)];
-    } else if (W >= 560) {
-      var mid = Math.ceil(n / 2);
-      rows = [SECTIONS.slice(0, mid), SECTIONS.slice(mid)];
+    var isDesktop = W >= 680;
+    var tiers;
+
+    if (isDesktop) {
+      var topCount = Math.ceil(n / 2);
+      tiers = [SECTIONS.slice(0, topCount), SECTIONS.slice(topCount)];
     } else {
       var r1 = Math.ceil(n / 3);
       var r2 = Math.ceil((n - r1) / 2);
-      rows = [
-        SECTIONS.slice(0, r1),
-        SECTIONS.slice(r1, r1 + r2),
-        SECTIONS.slice(r1 + r2)
-      ];
+      tiers = [SECTIONS.slice(0, r1), SECTIONS.slice(r1, r1 + r2), SECTIONS.slice(r1 + r2)];
     }
 
-    var maxCols = rows.reduce(function (m, r) { return Math.max(m, r.length); }, 1);
-    var sidePad = clamp(W * 0.035, 18, 56);
-    var spanW = Math.max(240, W - sidePad * 2);
+    var maxCols = tiers.reduce(function (m, r) { return Math.max(m, r.length); }, 1);
+    var sidePad = clamp(W * 0.06, 26, 92);
+    var spanW = Math.max(260, W - sidePad * 2);
     var slotW = spanW / maxCols;
 
-    ballR = W >= 960
-      ? clamp(slotW * 0.165, 14, 19)
-      : clamp(slotW * 0.175, 12.5, 17);
-    var rimHalfW = ballR * 1.58;
-    var bbW = rimHalfW * 2.42;
+    ballR = isDesktop
+      ? clamp(Math.min(slotW * 0.132, H * 0.03), 16, 22)
+      : clamp(slotW * 0.175, 13, 17);
+    var rimHalfW = ballR * 1.65;
+    var bbW = rimHalfW * 2.55;
     var bbH = bbW * 0.66;
-
-    var topStartY = clamp(H * 0.15, 108, 144);
-    var rowGap = rows.length === 1 ? 0 : clamp((H * 0.34) / rows.length, 88, 118);
+    bobAmp = clamp(H * 0.0075, 4, 6.5);
 
     var prevHighlights = {};
     hoops.forEach(function (hp) { prevHighlights[hp.id] = hp.highlight; });
     hoops = [];
 
-    rows.forEach(function (row, rIdx) {
-      var count = row.length;
-      var rowSpan = count * slotW;
-      var startX = (W - rowSpan) / 2 + slotW / 2;
-      row.forEach(function (sec, cIdx) {
-        var staggerY = rows.length === 1 ? (cIdx % 2 === 1 ? 26 : 0) : 0;
-        var hx = startX + cIdx * slotW;
-        var hy = topStartY + rIdx * rowGap + staggerY;
+    if (isDesktop) {
+      var t1Count = tiers[0].length;
+      var t2Count = tiers[1].length;
+      var t1BaseY = clamp(H * 0.175, 118, 168);
+      var t2BaseY = clamp(H * 0.365, 248, 330);
+      var arcDrop1 = clamp(H * 0.075, 42, 74);
+      var arcDrop2 = clamp(H * 0.068, 36, 66);
+
+      tiers[0].forEach(function (sec, i) {
+        var u = t1Count > 1 ? (i - (t1Count - 1) / 2) / ((t1Count - 1) / 2) : 0;
+        var hx = W / 2 + u * (spanW * 0.45);
+        var baseY = t1BaseY + u * u * arcDrop1;
         hoops.push({
           id: sec.id,
           label: sec.label,
+          summary: sec.summary,
+          tier: 0,
           x: hx,
-          y: hy,
+          baseY: baseY,
+          y: baseY,
+          bobPhase: i * 0.85,
           rimHalfW: rimHalfW,
           bbW: bbW,
           bbH: bbH,
@@ -163,20 +191,72 @@
           swishAnim: 0
         });
       });
-    });
+
+      tiers[1].forEach(function (sec, j) {
+        /* stagger horizontally right between Tier 1 columns */
+        var u = t1Count > 1 ? ((j + 0.5) - (t1Count - 1) / 2) / ((t1Count - 1) / 2) : 0;
+        var hx = W / 2 + u * (spanW * 0.45);
+        var baseY = t2BaseY + u * u * arcDrop2;
+        hoops.push({
+          id: sec.id,
+          label: sec.label,
+          summary: sec.summary,
+          tier: 1,
+          x: hx,
+          baseY: baseY,
+          y: baseY,
+          bobPhase: (j + t1Count) * 0.85 + 0.5,
+          rimHalfW: rimHalfW,
+          bbW: bbW,
+          bbH: bbH,
+          highlight: prevHighlights[sec.id] || 0,
+          swishAnim: 0
+        });
+      });
+    } else {
+      var mobStartY = clamp(H * 0.16, 112, 142);
+      var mobGap = clamp(H * 0.135, 96, 124);
+      tiers.forEach(function (row, rIdx) {
+        var cnt = row.length;
+        var rowSpan = cnt * slotW;
+        var startX = (W - rowSpan) / 2 + slotW / 2;
+        row.forEach(function (sec, cIdx) {
+          var u = cnt > 1 ? (cIdx - (cnt - 1) / 2) / ((cnt - 1) / 2) : 0;
+          var hx = startX + cIdx * slotW;
+          var baseY = mobStartY + rIdx * mobGap + u * u * 18;
+          hoops.push({
+            id: sec.id,
+            label: sec.label,
+            summary: sec.summary,
+            tier: rIdx,
+            x: hx,
+            baseY: baseY,
+            y: baseY,
+            bobPhase: (rIdx * 4 + cIdx) * 0.85,
+            rimHalfW: rimHalfW,
+            bbW: bbW,
+            bbH: bbH,
+            highlight: prevHighlights[sec.id] || 0,
+            swishAnim: 0
+          });
+        });
+      });
+    }
 
     launchX = W / 2;
-    launchY = H - clamp(H * 0.17, 108, 148);
-    maxPull = Math.min(clamp(Math.min(W, H) * 0.19, 90, 140), (H - launchY) * 0.92);
+    launchY = H - clamp(H * 0.165, 108, 152);
+    maxPull = Math.min(clamp(Math.min(W, H) * 0.19, 92, 142), (H - launchY) * 0.92);
     G = clamp(1380 * (H / 760), 1020, 1750);
 
-    var maxReachDx = W * 0.54;
-    var topRimY = hoops.length ? hoops[0].y : 130;
+    var maxReachDx = W * 0.52;
+    var topRimY = hoops.length ? hoops[0].baseY : 130;
     var riseNeeded = Math.max(240, launchY - topRimY + 120);
     var vyReq = Math.sqrt(2 * G * riseNeeded);
     var tFlight = (vyReq + Math.sqrt(2 * G * 120)) / G;
     var vxReq = maxReachDx / Math.max(0.75, tFlight);
     maxSpeed = Math.max(1450, Math.hypot(vxReq, vyReq) * 1.28);
+
+    hoops.forEach(function (hp) { hp.y = hoopYAt(hp, idleTime); });
 
     if (gameState === 'ready' && !isDragging) {
       ball.x = launchX;
@@ -195,10 +275,10 @@
         y: Math.random() * H,
         len: 70 + Math.random() * 190,
         sp: 0.2 + Math.random() * 0.55,
-        a: 0.04 + Math.random() * 0.09,
+        a: 0.04 + Math.random() * 0.08,
         ph: Math.random() * Math.PI * 2,
         amp: 2 + Math.random() * 7,
-        warm: Math.random() < 0.2
+        warm: Math.random() < 0.22
       });
     }
   }
@@ -211,6 +291,7 @@
     ball.vy = 0;
     ball.omega = 0;
     ball.alpha = 1;
+    trail = [];
     flightTime = 0;
     missTimer = -1;
     scoredHoop = null;
@@ -219,7 +300,7 @@
   }
 
   /* ---------- shared deterministic physics step ---------- */
-  function stepBall(s, dt, allowWallBounce) {
+  function stepBall(s, dt, timeAtStep, allowWallBounce) {
     var prevX = s.x;
     var prevY = s.y;
 
@@ -244,10 +325,11 @@
     if (s.vy > 0) {
       for (var i = 0; i < hoops.length; i++) {
         var hp = hoops[i];
+        var hy = hoopYAt(hp, timeAtStep);
         var posts = [hp.x - hp.rimHalfW, hp.x + hp.rimHalfW];
         for (var p = 0; p < 2; p++) {
           var px = posts[p];
-          var py = hp.y;
+          var py = hy;
           var dx = s.x - px;
           var dy = s.y - py;
           var dist = Math.hypot(dx, dy);
@@ -270,8 +352,8 @@
           }
         }
 
-        if (prevY <= hp.y && s.y > hp.y && s.vy > 0) {
-          var frac = (hp.y - prevY) / (s.y - prevY);
+        if (prevY <= hy && s.y > hy && s.vy > 0) {
+          var frac = (hy - prevY) / (s.y - prevY);
           var crossX = prevX + (s.x - prevX) * frac;
           if (Math.abs(crossX - hp.x) <= hp.rimHalfW - 2) {
             scoredIndex = i;
@@ -282,6 +364,10 @@
     }
 
     return scoredIndex;
+  }
+
+  function computeSpin(vx) {
+    return clamp(vx / 115 + (vx >= 0 ? -4.2 : 4.2), -14, 14);
   }
 
   /* ---------- slingshot aiming & trajectory prediction ---------- */
@@ -318,19 +404,20 @@
       vx: vx,
       vy: vy,
       angle: ball.angle,
-      omega: clamp(vx / 180, -9, 9)
+      omega: computeSpin(vx)
     };
     var pts = [];
     var hitIndex = -1;
     var maxSteps = 290;
 
     for (var step = 0; step < maxSteps; step++) {
-      var hit = stepBall(sim, DT, true);
+      var stepTime = idleTime + (step + 1) * DT;
+      var hit = stepBall(sim, DT, stepTime, true);
       if (step % 4 === 0) {
         pts.push({ x: sim.x, y: sim.y });
       }
       if (hit >= 0) {
-        pts.push({ x: hoops[hit].x, y: hoops[hit].y + 10 });
+        pts.push({ x: hoops[hit].x, y: hoopYAt(hoops[hit], stepTime) + 10 });
         hitIndex = hit;
         break;
       }
@@ -357,7 +444,7 @@
 
     if (lockedIndex >= 0 && lockedIndex !== lastAnnouncedIndex) {
       lastAnnouncedIndex = lockedIndex;
-      if (srStatus) srStatus.textContent = 'Aimed at ' + hoops[lockedIndex].label;
+      if (srStatus) srStatus.textContent = 'Aimed at ' + hoops[lockedIndex].label + ': ' + hoops[lockedIndex].summary;
     } else if (lockedIndex === -1) {
       lastAnnouncedIndex = -1;
     }
@@ -414,9 +501,11 @@
       ball.y = d.ballY;
       ball.vx = d.vx;
       ball.vy = d.vy;
-      ball.omega = clamp(d.vx / 180, -9, 9);
+      ball.omega = computeSpin(d.vx);
+      trail = [{ x: ball.x, y: ball.y }];
       flightTime = 0;
       missTimer = -1;
+      physicsTime = idleTime;
       physicsAcc = 0;
       canvas.classList.add('flying');
     } else {
@@ -453,24 +542,24 @@
     hp.swishAnim = 1;
     swishTime = 0;
     ball.vx *= 0.25;
-    ball.vy = Math.max(ball.vy * 0.45, 190);
-    ball.omega *= 0.4;
+    ball.vy = Math.max(ball.vy * 0.45, 200);
+    ball.omega *= 0.5;
     canvas.classList.remove('flying', 'aiming', 'locked');
 
-    rings.push({ x: hp.x, y: hp.y + 4, r: hp.rimHalfW * 0.5, maxR: hp.rimHalfW * 2.5, alpha: 1 });
+    rings.push({ x: hp.x, y: hp.y + 4, r: hp.rimHalfW * 0.48, maxR: hp.rimHalfW * 2.6, alpha: 1 });
 
-    for (var i = 0; i < 20; i++) {
+    for (var i = 0; i < 26; i++) {
       var ang = Math.random() * Math.PI * 2;
-      var spd = 70 + Math.random() * 210;
+      var spd = 75 + Math.random() * 230;
       particles.push({
         x: hp.x + (Math.random() - 0.5) * hp.rimHalfW,
         y: hp.y + 8 + Math.random() * 14,
         vx: Math.cos(ang) * spd,
-        vy: Math.sin(ang) * spd - 60,
-        r: 2.2 + Math.random() * 3.2,
+        vy: Math.sin(ang) * spd - 65,
+        r: 2.2 + Math.random() * 3.4,
         life: 0,
-        maxLife: 0.48 + Math.random() * 0.35,
-        peach: Math.random() < 0.72
+        maxLife: 0.52 + Math.random() * 0.38,
+        peach: Math.random() < 0.75
       });
     }
 
@@ -485,17 +574,22 @@
 
     for (var i = 0; i < hoops.length; i++) {
       var hp = hoops[i];
+      hp.y = hoopYAt(hp, idleTime);
       var target = (lockedIndex === i && (isDragging || gameState === 'scored')) ? 1 : 0;
       hp.highlight += (target - hp.highlight) * (1 - Math.exp(-dt * 14));
       if (hp.swishAnim > 0) {
-        hp.swishAnim = Math.max(0, hp.swishAnim - dt * 1.4);
+        hp.swishAnim = Math.max(0, hp.swishAnim - dt * 1.35);
       }
+    }
+
+    if (isDragging && gameState === 'ready') {
+      updateAim();
     }
 
     for (var j = rings.length - 1; j >= 0; j--) {
       var rg = rings[j];
       rg.r += (rg.maxR - rg.r) * (1 - Math.exp(-dt * 7));
-      rg.alpha -= dt * 1.55;
+      rg.alpha -= dt * 1.5;
       if (rg.alpha <= 0) rings.splice(j, 1);
     }
 
@@ -512,7 +606,8 @@
       flightTime += dt;
       physicsAcc = Math.min(physicsAcc + dt, 0.08);
       while (physicsAcc >= DT) {
-        var hit = stepBall(ball, DT, true);
+        physicsTime += DT;
+        var hit = stepBall(ball, DT, physicsTime, true);
         physicsAcc -= DT;
         if (hit >= 0) {
           triggerScore(hit);
@@ -526,6 +621,9 @@
           if (missTimer < 0) missTimer = 0;
         }
       }
+
+      trail.push({ x: ball.x, y: ball.y });
+      if (trail.length > 22) trail.shift();
 
       if (gameState === 'flying') {
         if (missTimer >= 0) {
@@ -545,9 +643,16 @@
       ball.x += (scoredHoop.x - ball.x) * (1 - Math.exp(-dt * 12));
       ball.y += ball.vy * dt;
       ball.angle += ball.omega * dt;
-      ball.alpha = clamp(1 - swishTime / 0.55, 0, 1);
+      ball.alpha = clamp(1 - swishTime / 0.58, 0, 1);
 
-      var delay = reduceMotion() ? 0.25 : 0.72;
+      if (swishTime < 0.35) {
+        trail.push({ x: ball.x, y: ball.y });
+        if (trail.length > 22) trail.shift();
+      } else if (trail.length > 0) {
+        trail.shift();
+      }
+
+      var delay = reduceMotion() ? 0.25 : 0.75;
       if (swishTime >= delay && !navigated) {
         navigated = true;
         window.location.href = '/#' + scoredHoop.id;
@@ -571,7 +676,8 @@
     ctx.closePath();
   }
 
-  function drawCourtLines() {
+  function drawCourtBackground() {
+    /* ambient wind streaks matching homepage */
     if (!reduceMotion()) {
       streaks.forEach(function (s) {
         s.x += s.sp;
@@ -596,160 +702,256 @@
     }
 
     ctx.save();
-    ctx.strokeStyle = 'rgba(67, 84, 78, 0.28)';
+
+    /* subtle radial spotlight behind launch zone */
+    var spot = ctx.createRadialGradient(launchX, launchY, ballR * 0.5, launchX, launchY, Math.max(W, H) * 0.34);
+    spot.addColorStop(0, 'rgba(255, 203, 154, 0.14)');
+    spot.addColorStop(0.35, 'rgba(42, 166, 163, 0.10)');
+    spot.addColorStop(1, 'rgba(26, 33, 31, 0)');
+    ctx.fillStyle = spot;
+    ctx.fillRect(0, 0, W, H);
+
+    /* architectural court markings */
+    var courtW = Math.min(W * 0.9, 1140);
+    var courtLeft = (W - courtW) / 2;
+    var courtTop = clamp(H * 0.095, 70, 96);
+    var courtBot = H - 18;
+    var keyW = clamp(courtW * 0.34, 210, 380);
+    var keyH = clamp((courtBot - courtTop) * 0.44, 190, 340);
+    var keyLeft = W / 2 - keyW / 2;
+    var ftY = courtTop + keyH;
+    var ftRadius = keyW * 0.38;
+
+    /* outer court boundary lines */
+    ctx.strokeStyle = 'rgba(209, 232, 226, 0.10)';
     ctx.lineWidth = 1.5;
-
-    var arcR = Math.min(W * 0.38, H * 0.44);
-    ctx.beginPath();
-    ctx.arc(launchX, H + arcR * 0.22, arcR, Math.PI * 1.12, Math.PI * 1.88);
+    roundRectPath(courtLeft, courtTop, courtW, courtBot - courtTop, 18);
     ctx.stroke();
 
+    /* painted key / lane box */
+    var keyGrad = ctx.createLinearGradient(W / 2, courtTop, W / 2, ftY);
+    keyGrad.addColorStop(0, 'rgba(17, 100, 102, 0.18)');
+    keyGrad.addColorStop(1, 'rgba(17, 100, 102, 0.06)');
+    ctx.fillStyle = keyGrad;
+    ctx.fillRect(keyLeft, courtTop, keyW, keyH);
+
+    ctx.strokeStyle = 'rgba(42, 166, 163, 0.22)';
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(keyLeft, courtTop, keyW, keyH);
+
+    /* lane hash tick marks */
+    for (var tick = 1; tick <= 3; tick++) {
+      var ty = courtTop + keyH * (0.24 * tick);
+      ctx.beginPath();
+      ctx.moveTo(keyLeft - 9, ty);
+      ctx.lineTo(keyLeft, ty);
+      ctx.moveTo(keyLeft + keyW, ty);
+      ctx.lineTo(keyLeft + keyW + 9, ty);
+      ctx.stroke();
+    }
+
+    /* free-throw circle (solid lower shooting arc, dashed upper half) */
+    ctx.strokeStyle = 'rgba(255, 203, 154, 0.16)';
     ctx.beginPath();
-    ctx.arc(launchX, launchY, ballR * 2.4, 0, Math.PI * 2);
+    ctx.arc(W / 2, ftY, ftRadius, 0, Math.PI, false);
     ctx.stroke();
 
-    ctx.fillStyle = 'rgba(42, 166, 163, 0.14)';
+    ctx.save();
+    ctx.setLineDash([7, 7]);
+    ctx.strokeStyle = 'rgba(42, 166, 163, 0.20)';
     ctx.beginPath();
-    ctx.ellipse(launchX, launchY + ballR + 10, ballR * 1.3, 5, 0, 0, Math.PI * 2);
+    ctx.arc(W / 2, ftY, ftRadius, Math.PI, Math.PI * 2, false);
+    ctx.stroke();
+    ctx.restore();
+
+    /* full 3-point arc framing the court */
+    var threeCenterY = courtTop + clamp(keyH * 0.22, 40, 76);
+    var threeR = Math.min(courtW * 0.46, Math.max(keyW * 0.9, (launchY - threeCenterY) * 0.88));
+    var cornerXOffset = Math.min(courtW * 0.44, threeR * 0.96);
+    var cornerAngle = Math.acos(clamp(cornerXOffset / threeR, -1, 1));
+
+    ctx.strokeStyle = 'rgba(255, 203, 154, 0.15)';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(W / 2 - cornerXOffset, courtTop);
+    ctx.lineTo(W / 2 - cornerXOffset, threeCenterY + Math.sin(cornerAngle) * threeR);
+    ctx.arc(W / 2, threeCenterY, threeR, Math.PI - cornerAngle, cornerAngle, true);
+    ctx.lineTo(W / 2 + cornerXOffset, courtTop);
+    ctx.stroke();
+
+    /* launch tee architectural rings & floor shadow */
+    ctx.strokeStyle = 'rgba(255, 203, 154, 0.20)';
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.arc(launchX, launchY, ballR * 2.5, 0, Math.PI * 2);
+    ctx.stroke();
+
+    ctx.strokeStyle = 'rgba(42, 166, 163, 0.22)';
+    ctx.beginPath();
+    ctx.arc(launchX, launchY, ballR * 3.3, Math.PI * 1.08, Math.PI * 1.92);
+    ctx.stroke();
+
+    ctx.fillStyle = 'rgba(42, 166, 163, 0.16)';
+    ctx.beginPath();
+    ctx.ellipse(launchX, launchY + ballR + 10, ballR * 1.35, 5.5, 0, 0, Math.PI * 2);
     ctx.fill();
+
     ctx.restore();
   }
 
   function drawHoopBack(hp) {
     var hl = hp.highlight;
-    var bx = hp.x - hp.bbW / 2;
-    var by = hp.y - hp.bbH * 0.78;
+    var sc = 1 + 0.14 * hl;
 
     ctx.save();
+    ctx.translate(hp.x, hp.y);
+    ctx.scale(sc, sc);
 
-    /* backboard */
+    var bx = -hp.bbW / 2;
+    var by = -hp.bbH * 0.78;
+
+    /* translucent glass backboard */
     if (hl > 0.02) {
-      ctx.shadowColor = 'rgba(255, 203, 154, ' + (0.45 * hl).toFixed(3) + ')';
-      ctx.shadowBlur = 18 * hl;
+      ctx.shadowColor = 'rgba(255, 203, 154, ' + (0.52 * hl).toFixed(3) + ')';
+      ctx.shadowBlur = 22 * hl;
     }
-    roundRectPath(bx, by, hp.bbW, hp.bbH, 8);
-    ctx.fillStyle = hl > 0.02
-      ? 'rgba(52, 65, 60, ' + (0.72 + 0.18 * hl).toFixed(3) + ')'
-      : 'rgba(44, 53, 49, 0.72)';
+    roundRectPath(bx, by, hp.bbW, hp.bbH, 9);
+    var glassGrad = ctx.createLinearGradient(bx, by, bx + hp.bbW, by + hp.bbH);
+    glassGrad.addColorStop(0, hl > 0.05 ? 'rgba(255, 203, 154, 0.18)' : 'rgba(209, 232, 226, 0.11)');
+    glassGrad.addColorStop(0.55, 'rgba(44, 53, 49, 0.54)');
+    glassGrad.addColorStop(1, 'rgba(17, 100, 102, 0.22)');
+    ctx.fillStyle = glassGrad;
     ctx.fill();
-    ctx.lineWidth = 1.4 + hl * 1.1;
+
+    /* subtle diagonal glass sheen */
+    ctx.save();
+    roundRectPath(bx, by, hp.bbW, hp.bbH, 9);
+    ctx.clip();
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.055)';
+    ctx.beginPath();
+    ctx.moveTo(bx + hp.bbW * 0.12, by);
+    ctx.lineTo(bx + hp.bbW * 0.36, by);
+    ctx.lineTo(bx + hp.bbW * 0.16, by + hp.bbH);
+    ctx.lineTo(bx - hp.bbW * 0.08, by + hp.bbH);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+
+    roundRectPath(bx, by, hp.bbW, hp.bbH, 9);
+    ctx.lineWidth = 1.5 + hl * 1.1;
     ctx.strokeStyle = hl > 0.05
-      ? 'rgba(' + Math.round(lerp(67, 255, hl)) + ',' + Math.round(lerp(84, 203, hl)) + ',' + Math.round(lerp(78, 154, hl)) + ',' + (0.85 + 0.15 * hl).toFixed(3) + ')'
-      : 'rgba(67, 84, 78, 0.88)';
+      ? 'rgba(' + Math.round(lerp(155, 255, hl)) + ',' + Math.round(lerp(181, 203, hl)) + ',' + Math.round(lerp(173, 154, hl)) + ',' + (0.62 + 0.38 * hl).toFixed(3) + ')'
+      : 'rgba(209, 232, 226, 0.34)';
     ctx.stroke();
     ctx.shadowBlur = 0;
 
-    /* inner shooter's square */
+    /* peach shooter's square */
     var sqW = hp.bbW * 0.44;
-    var sqH = hp.bbH * 0.42;
-    roundRectPath(hp.x - sqW / 2, hp.y - sqH - 2, sqW, sqH, 3);
-    ctx.lineWidth = 1.2 + hl * 0.6;
+    var sqH = hp.bbH * 0.44;
+    roundRectPath(-sqW / 2, -sqH - 2, sqW, sqH, 3);
+    ctx.lineWidth = 1.6 + hl * 0.8;
     ctx.strokeStyle = hl > 0.05
-      ? 'rgba(255, 203, 154, ' + (0.35 + 0.55 * hl).toFixed(3) + ')'
-      : 'rgba(42, 166, 163, 0.45)';
+      ? 'rgba(255, 227, 199, ' + (0.7 + 0.3 * hl).toFixed(3) + ')'
+      : 'rgba(255, 203, 154, 0.65)';
     ctx.stroke();
 
     /* back rim arc */
     ctx.beginPath();
-    ctx.ellipse(hp.x, hp.y, hp.rimHalfW, 5.5, 0, Math.PI, Math.PI * 2);
-    ctx.lineWidth = 3 + hl * 1.2;
+    ctx.ellipse(0, 0, hp.rimHalfW, 6, 0, Math.PI, Math.PI * 2);
+    ctx.lineWidth = 3.2 + hl * 1.3;
     ctx.strokeStyle = hl > 0.05 ? '#FFCB9A' : '#c98856';
     ctx.stroke();
 
     /* section label pill above backboard */
-    var labelY = by - 14;
-    var fontSize = clamp(Math.round(hp.bbW * 0.175), 11, 14);
-    var scale = 1 + 0.14 * hl;
-
-    ctx.save();
-    ctx.translate(hp.x, labelY);
-    ctx.scale(scale, scale);
-    ctx.font = '600 ' + fontSize + 'px "Chakra Petch", "Segoe UI", system-ui, sans-serif';
+    var labelY = by - 16;
+    var fontSize = clamp(Math.round(hp.bbW * 0.155), 11, 15);
+    ctx.font = '700 ' + fontSize + 'px "Chakra Petch", "Segoe UI", system-ui, sans-serif';
     var tw = ctx.measureText(hp.label).width;
-    var pillW = tw + 16;
-    var pillH = fontSize + 10;
+    var pillW = tw + 18;
+    var pillH = fontSize + 11;
 
     if (hl > 0.02) {
-      ctx.shadowColor = 'rgba(255, 203, 154, ' + (0.75 * hl).toFixed(3) + ')';
+      ctx.shadowColor = 'rgba(255, 203, 154, ' + (0.8 * hl).toFixed(3) + ')';
       ctx.shadowBlur = 18 * hl;
     }
 
-    roundRectPath(-pillW / 2, -pillH / 2, pillW, pillH, 999);
+    roundRectPath(-pillW / 2, labelY - pillH / 2, pillW, pillH, 999);
     ctx.fillStyle = hl > 0.05
-      ? 'rgba(255, 203, 154, ' + (0.16 + 0.12 * hl).toFixed(3) + ')'
-      : 'rgba(26, 33, 31, 0.78)';
+      ? 'rgba(255, 203, 154, ' + (0.18 + 0.14 * hl).toFixed(3) + ')'
+      : 'rgba(26, 33, 31, 0.84)';
     ctx.fill();
-    ctx.lineWidth = 1 + 0.6 * hl;
+    ctx.lineWidth = 1.1 + 0.7 * hl;
     ctx.strokeStyle = hl > 0.05
-      ? 'rgba(255, 203, 154, ' + (0.45 + 0.55 * hl).toFixed(3) + ')'
-      : 'rgba(67, 84, 78, 0.7)';
+      ? 'rgba(255, 203, 154, ' + (0.5 + 0.5 * hl).toFixed(3) + ')'
+      : 'rgba(67, 84, 78, 0.85)';
     ctx.stroke();
 
     ctx.shadowBlur = hl > 0.02 ? 12 * hl : 0;
     ctx.fillStyle = hl > 0.25 ? '#FFCB9A' : '#D1E8E2';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText(hp.label, 0, 0.5);
-    ctx.restore();
+    ctx.fillText(hp.label, 0, labelY + 0.5);
 
     ctx.restore();
   }
 
   function drawHoopFront(hp) {
     var hl = hp.highlight;
+    var sc = 1 + 0.14 * hl;
     var swish = hp.swishAnim;
-    var sway = swish > 0 ? Math.sin((1 - swish) * Math.PI * 5) * swish * 10 : 0;
-    var netH = hp.rimHalfW * 1.05 + (swish > 0 ? Math.sin((1 - swish) * Math.PI) * 7 : 0);
+    var sway = swish > 0 ? Math.sin((1 - swish) * Math.PI * 5) * swish * 11 : 0;
+    var netH = hp.rimHalfW * 1.05 + (swish > 0 ? Math.sin((1 - swish) * Math.PI) * 8 : 0);
     var topHalf = hp.rimHalfW - 2;
-    var botHalf = hp.rimHalfW * 0.58 + (swish > 0 ? Math.sin((1 - swish) * Math.PI) * 9 : 0);
+    var botHalf = hp.rimHalfW * 0.56 + (swish > 0 ? Math.sin((1 - swish) * Math.PI) * 10 : 0);
 
     ctx.save();
+    ctx.translate(hp.x, hp.y);
+    ctx.scale(sc, sc);
 
     /* nylon net */
     ctx.strokeStyle = hl > 0.2 || swish > 0
-      ? 'rgba(255, 227, 199, ' + (0.55 + 0.35 * Math.max(hl, swish)).toFixed(3) + ')'
-      : 'rgba(209, 232, 226, 0.38)';
-    ctx.lineWidth = 1.25;
+      ? 'rgba(255, 227, 199, ' + (0.58 + 0.35 * Math.max(hl, swish)).toFixed(3) + ')'
+      : 'rgba(209, 232, 226, 0.42)';
+    ctx.lineWidth = 1.3;
 
     var cols = 5;
     for (var i = 0; i <= cols; i++) {
       var u = i / cols;
-      var tx = hp.x + lerp(-topHalf, topHalf, u);
-      var bx = hp.x + lerp(-botHalf, botHalf, u) + sway * (0.4 + 0.6 * u);
+      var tx = lerp(-topHalf, topHalf, u);
+      var bx = lerp(-botHalf, botHalf, u) + sway * (0.4 + 0.6 * u);
       var cx = (tx + bx) / 2 + sway * 0.7;
-      var cy = hp.y + netH * 0.55;
+      var cy = netH * 0.55;
       ctx.beginPath();
-      ctx.moveTo(tx, hp.y + 1);
-      ctx.quadraticCurveTo(cx, cy, bx, hp.y + netH);
+      ctx.moveTo(tx, 1);
+      ctx.quadraticCurveTo(cx, cy, bx, netH);
       ctx.stroke();
     }
 
     for (var row = 1; row <= 3; row++) {
       var v = row / 3.4;
       var rowHalf = lerp(topHalf, botHalf, v);
-      var ry = hp.y + netH * v;
+      var ry = netH * v;
       ctx.beginPath();
-      ctx.moveTo(hp.x - rowHalf + sway * v, ry);
-      ctx.quadraticCurveTo(hp.x + sway * v, ry + 3, hp.x + rowHalf + sway * v, ry);
+      ctx.moveTo(-rowHalf + sway * v, ry);
+      ctx.quadraticCurveTo(sway * v, ry + 3, rowHalf + sway * v, ry);
       ctx.stroke();
     }
 
     /* front rim arc + highlight glow */
     if (hl > 0.02) {
-      ctx.shadowColor = 'rgba(255, 203, 154, ' + (0.85 * hl).toFixed(3) + ')';
-      ctx.shadowBlur = 16 * hl;
+      ctx.shadowColor = 'rgba(255, 203, 154, ' + (0.9 * hl).toFixed(3) + ')';
+      ctx.shadowBlur = 18 * hl;
     }
     ctx.beginPath();
-    ctx.ellipse(hp.x, hp.y, hp.rimHalfW, 5.5, 0, 0, Math.PI);
-    ctx.lineWidth = 3.8 + hl * 1.8;
+    ctx.ellipse(0, 0, hp.rimHalfW, 6, 0, 0, Math.PI);
+    ctx.lineWidth = 4 + hl * 1.9;
     ctx.strokeStyle = hl > 0.05 ? '#FFCB9A' : '#D9B08C';
     ctx.stroke();
 
-    /* small rim post caps */
     ctx.fillStyle = hl > 0.05 ? '#FFE3C7' : '#FFCB9A';
     ctx.beginPath();
-    ctx.arc(hp.x - hp.rimHalfW, hp.y, 2.4 + hl * 0.8, 0, Math.PI * 2);
-    ctx.arc(hp.x + hp.rimHalfW, hp.y, 2.4 + hl * 0.8, 0, Math.PI * 2);
+    ctx.arc(-hp.rimHalfW, 0, 2.6 + hl * 0.9, 0, Math.PI * 2);
+    ctx.arc(hp.rimHalfW, 0, 2.6 + hl * 0.9, 0, Math.PI * 2);
     ctx.fill();
 
     ctx.restore();
@@ -768,8 +970,8 @@
 
     ctx.save();
     ctx.lineCap = 'round';
-    ctx.lineWidth = 2.6;
-    ctx.strokeStyle = isLocked ? 'rgba(255, 203, 154, 0.88)' : 'rgba(42, 166, 163, 0.72)';
+    ctx.lineWidth = 2.8;
+    ctx.strokeStyle = isLocked ? 'rgba(255, 203, 154, 0.9)' : 'rgba(42, 166, 163, 0.76)';
 
     ctx.beginPath();
     ctx.moveTo(leftAnchor.x, leftAnchor.y);
@@ -779,8 +981,8 @@
 
     ctx.fillStyle = isLocked ? '#FFCB9A' : '#2aa6a3';
     ctx.beginPath();
-    ctx.arc(leftAnchor.x, leftAnchor.y, 3.5, 0, Math.PI * 2);
-    ctx.arc(rightAnchor.x, rightAnchor.y, 3.5, 0, Math.PI * 2);
+    ctx.arc(leftAnchor.x, leftAnchor.y, 3.8, 0, Math.PI * 2);
+    ctx.arc(rightAnchor.x, rightAnchor.y, 3.8, 0, Math.PI * 2);
     ctx.fill();
     ctx.restore();
   }
@@ -794,12 +996,12 @@
     for (var i = 1; i < pts.length; i++) {
       var t = i / pts.length;
       var alpha = (1 - t * 0.72) * (locked ? 0.95 : 0.62);
-      var r = lerp(3.8, 2.0, t);
+      var r = lerp(4.0, 2.1, t);
       ctx.beginPath();
       ctx.arc(pts[i].x, pts[i].y, r, 0, Math.PI * 2);
       if (locked) {
         ctx.shadowColor = 'rgba(255, 203, 154, 0.75)';
-        ctx.shadowBlur = 8;
+        ctx.shadowBlur = 9;
         ctx.fillStyle = 'rgba(255, 203, 154, ' + alpha.toFixed(3) + ')';
       } else {
         ctx.shadowBlur = 0;
@@ -812,12 +1014,29 @@
       var hp = hoops[prediction.hitIndex];
       var pulse = 1 + Math.sin(idleTime * 8) * 0.1;
       ctx.shadowColor = 'rgba(255, 203, 154, 0.9)';
-      ctx.shadowBlur = 12;
-      ctx.strokeStyle = 'rgba(255, 203, 154, 0.85)';
-      ctx.lineWidth = 1.6;
+      ctx.shadowBlur = 14;
+      ctx.strokeStyle = 'rgba(255, 203, 154, 0.88)';
+      ctx.lineWidth = 1.7;
       ctx.beginPath();
       ctx.arc(hp.x, hp.y, hp.rimHalfW * 0.45 * pulse, 0, Math.PI * 2);
       ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  function drawMotionTrail() {
+    if (trail.length < 2) return;
+    ctx.save();
+    for (var i = 0; i < trail.length - 1; i++) {
+      var u = (i + 1) / trail.length;
+      var pt = trail[i];
+      var r = ballR * (0.18 + 0.56 * u);
+      var a = u * u * 0.34 * ball.alpha;
+      if (a <= 0.008) continue;
+      ctx.beginPath();
+      ctx.arc(pt.x, pt.y, r, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(255, 203, 154, ' + a.toFixed(3) + ')';
+      ctx.fill();
     }
     ctx.restore();
   }
@@ -833,28 +1052,28 @@
       var pulse = (idleTime * 0.8) % 1;
       ctx.beginPath();
       ctx.arc(ball.x, ball.y, ballR + 8 + pulse * 14, 0, Math.PI * 2);
-      ctx.strokeStyle = 'rgba(255, 203, 154, ' + ((1 - pulse) * 0.35).toFixed(3) + ')';
+      ctx.strokeStyle = 'rgba(255, 203, 154, ' + ((1 - pulse) * 0.36).toFixed(3) + ')';
       ctx.lineWidth = 1.5;
       ctx.stroke();
 
-      ctx.font = '500 12px "Chakra Petch", "Segoe UI", system-ui, sans-serif';
-      ctx.fillStyle = 'rgba(155, 181, 173, 0.85)';
+      ctx.font = '600 13px "Chakra Petch", "Segoe UI", system-ui, sans-serif';
+      ctx.fillStyle = 'rgba(155, 181, 173, 0.9)';
       ctx.textAlign = 'center';
-      ctx.fillText('Drag back to shoot', launchX, launchY + ballR + 28);
+      ctx.fillText('Drag back to shoot', launchX, launchY + ballR + 30);
     }
 
     /* outer soft glow */
     ctx.shadowColor = lockedIndex >= 0
-      ? 'rgba(255, 203, 154, 0.48)'
-      : 'rgba(255, 203, 154, 0.24)';
-    ctx.shadowBlur = lockedIndex >= 0 ? 28 : 18;
+      ? 'rgba(255, 203, 154, 0.52)'
+      : 'rgba(255, 203, 154, 0.28)';
+    ctx.shadowBlur = lockedIndex >= 0 ? 30 : 20;
     ctx.beginPath();
     ctx.arc(ball.x, ball.y, ballR, 0, Math.PI * 2);
     ctx.fillStyle = '#E6B78C';
     ctx.fill();
     ctx.shadowBlur = 0;
 
-    /* clip to sphere for seams + shading */
+    /* clip to sphere for dynamic seams + shading */
     ctx.save();
     ctx.beginPath();
     ctx.arc(ball.x, ball.y, ballR, 0, Math.PI * 2);
@@ -865,19 +1084,20 @@
     ctx.rotate(ball.angle);
     var sc = ballR / 100;
     ctx.scale(sc, sc);
-    ctx.strokeStyle = 'rgba(44, 53, 49, 0.86)';
-    ctx.lineWidth = 3.8;
+    ctx.strokeStyle = 'rgba(44, 53, 49, 0.88)';
+    ctx.lineWidth = 4.2;
     ctx.lineCap = 'round';
 
+    var seamShift = Math.sin(ball.angle * 0.7) * 16;
     ctx.beginPath();
-    ctx.moveTo(0, -102);
-    ctx.lineTo(0, 102);
-    ctx.moveTo(-102, 0);
-    ctx.lineTo(102, 0);
+    ctx.moveTo(seamShift * 0.35, -104);
+    ctx.quadraticCurveTo(seamShift, 0, seamShift * 0.35, 104);
+    ctx.moveTo(-104, 0);
+    ctx.lineTo(104, 0);
     ctx.moveTo(-66, -78);
-    ctx.bezierCurveTo(-30, -36, -30, 36, -66, 78);
+    ctx.bezierCurveTo(-28 + seamShift * 0.4, -36, -28 + seamShift * 0.4, 36, -66, 78);
     ctx.moveTo(66, -78);
-    ctx.bezierCurveTo(30, -36, 30, 36, 66, 78);
+    ctx.bezierCurveTo(28 + seamShift * 0.4, -36, 28 + seamShift * 0.4, 36, 66, 78);
     ctx.stroke();
     ctx.restore();
 
@@ -886,7 +1106,7 @@
       ball.x - ballR * 0.34, ball.y - ballR * 0.44, ballR * 0.04,
       ball.x - ballR * 0.34, ball.y - ballR * 0.44, ballR * 0.9
     );
-    hi.addColorStop(0, 'rgba(255, 244, 230, 0.6)');
+    hi.addColorStop(0, 'rgba(255, 244, 230, 0.62)');
     hi.addColorStop(1, 'rgba(255, 244, 230, 0)');
     ctx.fillStyle = hi;
     ctx.fillRect(ball.x - ballR, ball.y - ballR, ballR * 2, ballR * 2);
@@ -902,15 +1122,55 @@
 
     ctx.restore();
 
-    /* outer teal ring matching homepage .moon-ball::after */
+    /* outer teal ring matching homepage */
     ctx.beginPath();
-    ctx.arc(ball.x, ball.y, ballR + 5, 0, Math.PI * 2);
+    ctx.arc(ball.x, ball.y, ballR + 5.5, 0, Math.PI * 2);
     ctx.strokeStyle = lockedIndex >= 0
-      ? 'rgba(255, 203, 154, 0.72)'
-      : 'rgba(42, 166, 163, 0.45)';
-    ctx.lineWidth = 1.2;
+      ? 'rgba(255, 203, 154, 0.78)'
+      : 'rgba(42, 166, 163, 0.48)';
+    ctx.lineWidth = 1.3;
     ctx.stroke();
 
+    ctx.restore();
+  }
+
+  function drawTargetTooltip() {
+    if (!isDragging || lockedIndex < 0) return;
+    var hp = hoops[lockedIndex];
+    var text = hp.summary;
+    if (!text) return;
+
+    ctx.save();
+    var fontSize = W < 680 ? 12 : 13;
+    ctx.font = '500 ' + fontSize + 'px "Albert Sans", "Segoe UI", system-ui, sans-serif';
+    var tw = ctx.measureText(text).width;
+    var padX = 14;
+    var boxW = Math.min(W - 24, tw + padX * 2);
+    var boxH = fontSize + 15;
+
+    var sc = 1 + 0.14 * hp.highlight;
+    var aboveY = hp.y - hp.bbH * 0.78 * sc - 42 * sc - boxH / 2;
+    var belowY = hp.y + hp.rimHalfW * 1.42 * sc + boxH / 2 + 10;
+    var ty = (hp.tier === 0 && aboveY >= 78) ? aboveY : belowY;
+    var tx = clamp(hp.x, boxW / 2 + 12, W - boxW / 2 - 12);
+
+    ctx.shadowColor = 'rgba(0, 0, 0, 0.48)';
+    ctx.shadowBlur = 18;
+    roundRectPath(tx - boxW / 2, ty - boxH / 2, boxW, boxH, 999);
+    ctx.fillStyle = 'rgba(26, 33, 31, 0.94)';
+    ctx.fill();
+
+    ctx.shadowColor = 'rgba(255, 203, 154, 0.35)';
+    ctx.shadowBlur = 12;
+    ctx.lineWidth = 1.2;
+    ctx.strokeStyle = 'rgba(255, 203, 154, 0.72)';
+    ctx.stroke();
+    ctx.shadowBlur = 0;
+
+    ctx.fillStyle = '#FFE3C7';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(text, tx, ty + 0.5, boxW - padX * 1.4);
     ctx.restore();
   }
 
@@ -920,7 +1180,7 @@
       ctx.beginPath();
       ctx.arc(rg.x, rg.y, rg.r, 0, Math.PI * 2);
       ctx.strokeStyle = 'rgba(255, 203, 154, ' + clamp(rg.alpha, 0, 1).toFixed(3) + ')';
-      ctx.lineWidth = 2.4;
+      ctx.lineWidth = 2.5;
       ctx.stroke();
       ctx.restore();
     });
@@ -942,20 +1202,20 @@
       var rise = swishTime * 22;
       ctx.save();
       ctx.globalAlpha = pop;
-      ctx.font = '700 15px "Chakra Petch", "Segoe UI", system-ui, sans-serif';
+      ctx.font = '700 16px "Chakra Petch", "Segoe UI", system-ui, sans-serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.shadowColor = 'rgba(255, 203, 154, 0.85)';
       ctx.shadowBlur = 14;
       ctx.fillStyle = '#FFCB9A';
-      ctx.fillText('SWISH! → ' + scoredHoop.label, scoredHoop.x, scoredHoop.y + scoredHoop.rimHalfW * 1.45 - rise * 0.35);
+      ctx.fillText('SWISH! → ' + scoredHoop.label, scoredHoop.x, scoredHoop.y + scoredHoop.rimHalfW * 1.5 - rise * 0.35);
       ctx.restore();
     }
   }
 
   function render() {
     ctx.clearRect(0, 0, W, H);
-    drawCourtLines();
+    drawCourtBackground();
 
     for (var i = 0; i < hoops.length; i++) {
       drawHoopBack(hoops[i]);
@@ -964,9 +1224,9 @@
     var pullData = isDragging ? getPullData() : null;
     if (pullData) drawSlingshotBand(pullData);
     drawTrajectory();
+    drawMotionTrail();
 
     if (gameState === 'scored') {
-      /* draw ball behind the front net/rim for realistic swish depth */
       drawBasketball();
       for (var j = 0; j < hoops.length; j++) {
         drawHoopFront(hoops[j]);
@@ -979,6 +1239,7 @@
     }
 
     drawEffects();
+    drawTargetTooltip();
   }
 
   function loop(now) {
@@ -1005,7 +1266,7 @@
         ball: { x: ball.x, y: ball.y },
         maxPull: maxPull,
         hoops: hoops.map(function (hp) {
-          return { id: hp.id, label: hp.label, x: hp.x, y: hp.y, rimHalfW: hp.rimHalfW, highlight: hp.highlight };
+          return { id: hp.id, label: hp.label, summary: hp.summary, x: hp.x, y: hp.y, rimHalfW: hp.rimHalfW, highlight: hp.highlight };
         })
       };
     }
