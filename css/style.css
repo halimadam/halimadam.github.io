@@ -193,6 +193,15 @@ main, footer { position: relative; z-index: 1; }
   border: 3px solid var(--text); border-radius: 18px; background: var(--panel); overflow: hidden;
   box-shadow: 0 14px 40px rgba(0, 0, 0, .5), 0 0 0 1px var(--teal), 8px 8px 0 -1px rgba(17, 100, 102, .7);
 }
+/* Hover: the photo grows a little, steps in front of the name and leans a few degrees to the right.
+   main.js rewrites .photo's inline transform on every scroll tick (the parallax), so the hover uses the separate
+   scale / rotate properties instead. They stack on top of that transform and are never overwritten by it.
+   Only scale and rotate are transitioned, so the scroll parallax stays instant. z-index drops back after the shrink. */
+.photo { transition: scale .3s ease, rotate .3s ease, z-index 0s linear .3s; }
+.hero-copy .name { pointer-events: none; } /* lets the pointer reach the photo where the name overlaps it */
+@media (hover: hover) {
+  .photo:hover { z-index: 4; scale: 1.08; rotate: 3deg; transition-delay: 0s; }
+}
 .photo img { width: 100%; height: 100%; object-fit: cover; }
 .photo-ph { width: 100%; height: 100%; display: grid; place-items: end center; padding-bottom: 12px; color: var(--muted); font-family: var(--f-head); font-size: .8rem;
   background: radial-gradient(circle at 50% 38%, #3f524b 0 18%, transparent 19%), radial-gradient(ellipse at 50% 100%, #3f524b 0 42%, transparent 43%), var(--panel-2); }
