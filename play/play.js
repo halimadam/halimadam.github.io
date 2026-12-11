@@ -5,8 +5,10 @@
   var ctx = canvas.getContext('2d');
   var srStatus = document.getElementById('sr-status');
   var backBtn = document.getElementById('back-btn');
+  /* create the media query list once: .matches stays live, and this is called thousands of times per frame while aiming */
+  var reduceMotionQuery = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
   var reduceMotion = function () {
-    return window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    return !!(reduceMotionQuery && reduceMotionQuery.matches);
   };
 
   /* ---------- portfolio sections & 1-line preview descriptions ---------- */
@@ -132,6 +134,7 @@
     canvas.width = Math.round(W * dpr);
     canvas.height = Math.round(H * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    bgDirty = true;
 
     var n = SECTIONS.length;
     var isDesktop = W >= 680;
@@ -676,7 +679,7 @@
     ctx.closePath();
   }
 
-  function drawCourtBackground() {
+  function drawStreaks() {
     /* ambient wind streaks matching homepage */
     if (!reduceMotion()) {
       streaks.forEach(function (s) {
@@ -700,7 +703,31 @@
         ctx.stroke();
       });
     }
+  }
 
+  /* The spotlight and court markings never change between frames, so they are painted once into an
+     offscreen canvas and copied across each frame. Repainting a full-screen gradient 60 times a second
+     was the biggest cost on this page. layout() marks the cache dirty whenever the size changes. */
+  var bgCanvas = document.createElement('canvas');
+  var bgCtx = bgCanvas.getContext('2d');
+  var bgDirty = true;
+
+  function drawCourtBackground() {
+    drawStreaks();
+    if (bgDirty) {
+      bgCanvas.width = canvas.width;
+      bgCanvas.height = canvas.height;
+      var screenCtx = ctx;
+      ctx = bgCtx;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      paintCourtStatic();
+      ctx = screenCtx;
+      bgDirty = false;
+    }
+    ctx.drawImage(bgCanvas, 0, 0, W, H);
+  }
+
+  function paintCourtStatic() {
     ctx.save();
 
     /* subtle radial spotlight behind launch zone */
