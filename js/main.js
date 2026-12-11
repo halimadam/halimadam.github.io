@@ -229,6 +229,7 @@
   function buildLearn(extra) {
     var L = C.learn; if (!L) return null;
     return section('learn', 'Learn more', L.title || 'Learn more', extra,
+      has(L.greeting) ? h('h3', { class: 'greeting' }, T(L.greeting)) : null,
       (Array.isArray(L.intro) ? L.intro : [L.intro]).map(function (t) { return P(t, 'intro'); }),
       has(L.strengths) ? h('div', { class: 'statements' }, L.strengths.map(function (s, i) {
         return h('div', { class: 'statement reveal' }, h('span', { class: 'big-no' }, pad(i + 1)), h('h3', null, T(s.name)), P(s.note));
@@ -237,7 +238,7 @@
       has(L.values) ? h('div', { class: 'value-rows' }, L.values.map(function (v, i) {
         return h('article', { class: 'value-row reveal' },
           h('div', null, h('span', { class: 'big-no' }, pad(i + 1)), h('h3', null, T(v.name))),
-          h('div', null, field('Why it matters', v.why), field('How it shapes my teamwork', v.how), field('Where it shows', v.example)));
+          h('div', null, P(v.text)));
       })) : null,
       has(L.evidence) ? h('h3', { class: 'sub' }, 'Evidence') : null,
       has(L.evidence) ? h('div', { class: 'grid g2' }, L.evidence.map(function (e) { return h('article', { class: 'quote reveal' }, h('h3', null, T(e.title)), P(e.text)); })) : null
@@ -285,8 +286,8 @@
             h('p', { class: 'meta' }, [T(t.speaker), has(t.speakerRole) ? ', ' + t.speakerRole : '', has(t.date) ? ' | ' : '', has(t.date) ? T(t.date) : '']),
             media(t.images, 'Photo or slide from the talk')),
           h('div', { class: 'talk-body reveal' },
-            has(t.notes) ? h('div', { class: 'notes' }, h('h4', null, 'Notes from the talk'), h('ul', null, t.notes.map(function (n) { return h('li', null, T(n)); }))) : null,
-            h('div', { class: 'panel' }, h('div', { class: 'reflect' }, field('Key messages', t.keyMessage), field('What surprised me', t.surprise), field('What challenged my thinking', t.challenged), field('How it may shape my career', t.career))),
+            has(t.notes) ? h('div', { class: 'notes' }, h('h4', null, 'Main message'), h('ul', null, t.notes.map(function (n) { return h('li', null, T(n)); }))) : null,
+            has(t.discussion) ? h('div', { class: 'panel' }, P(t.discussion, 'discussion')) : null,
             rest(t.images),
             h('p', { class: 'links' }, has(t.slides) ? h('a', { href: t.slides, target: '_blank', rel: 'noopener' }, 'View the slides') : null, has(t.link) ? h('a', { href: t.link, target: '_blank', rel: 'noopener' }, 'Link') : null)));
       })));
@@ -296,11 +297,14 @@
     var I = C.industry; if (!I || !has(I.items)) return null;
     return section('industry', 'Industry', I.title || 'Engaging with industry', null, P(I.intro, 'intro'),
       h('div', { class: 'feats' }, I.items.map(function (e, i) {
+        var activity = has(e.role) || has(e.contribution);
         return feat(i, 1, [
-          h('h3', null, T(e.title)), has(e.date) ? h('p', { class: 'meta' }, T(e.date)) : null,
+          h('h3', null, T(e.title)),
+          has(e.role) ? h('p', { class: 'meta' }, [T(e.role), has(e.date) ? ' | ' : '', has(e.date) ? T(e.date) : '']) : (has(e.date) ? h('p', { class: 'meta' }, T(e.date)) : null),
           field('What I expected', e.expectations), field('What I learned about employers', e.learned), field('What stood out', e.stoodOut), field('What I will do next', e.actions),
-          rest(e.images), links([{ label: 'Link', url: e.link }])
-        ], media(e.images, 'Event photo goes here'));
+          field('My contribution', e.contribution), field('Impact on others', e.impact), field('Impact on my development', e.growth),
+          chips(e.skills, 'tags'), rest(e.images), links([{ label: 'Link', url: e.link }])
+        ], media(e.images, activity ? 'Photo goes here' : 'Event photo goes here', activity ? 'tall' : ''));
       })));
   }
 
@@ -359,20 +363,23 @@
   function buildContact() {
     var K = C.contact; if (!K) return null;
     var emailOk = has(C.email) && !isPh(C.email);
-    return block('contact', K.title || 'Get in touch',
+    return h('section', { id: 'contact', class: 'closing', 'aria-labelledby': 'contact-h' }, h('div', { class: 'wrap' },
+      h('h2', { id: 'contact-h', tabindex: '-1', class: 'slash' }, K.title || 'Get in touch'),
       h('div', { class: 'cta reveal' },
         P(K.text, 'intro'),
         h('ul', { class: 'contact' },
           has(C.linkedin) ? h('li', null, h('a', { class: 'btn primary', href: C.linkedin, target: '_blank', rel: 'me noopener' }, 'LinkedIn')) : null,
           has(C.github) ? h('li', null, h('a', { class: 'btn', href: C.github, target: '_blank', rel: 'noopener' }, 'GitHub')) : null,
-          has(C.email) ? h('li', null, emailOk ? h('a', { class: 'btn', href: 'mailto:' + C.email }, C.email) : h('span', { class: 'ph' }, C.email)) : null)));
+          has(C.email) ? h('li', null, emailOk ? h('a', { class: 'btn', href: 'mailto:' + C.email }, C.email) : h('span', { class: 'ph' }, C.email)) : null))));
   }
 
   function buildFooter() {
     var f = $('#footer');
     f.className = 'foot';
     f.appendChild(h('div', { class: 'wrap' },
-      h('p', { class: 'fine' }, '© ', String(new Date().getFullYear()), ' ', C.first, ' ', C.last)
+      h('div', { class: 'foot-row' },
+        h('p', { class: 'fine' }, '© ', String(new Date().getFullYear()), ' ', C.first, ' ', C.last),
+        has(C.footerCv) ? h('a', { class: 'btn primary foot-cv', href: C.footerCv, target: '_blank', rel: 'noopener' }, 'Download my CV (PDF)') : null)
     ));
   }
 
@@ -380,20 +387,23 @@
   var main = $('#main');
   main.appendChild(buildHero());
   /* 7 chapters, matching the assignment. What I know sits inside About me, Away from the keyboard inside Learn more,
-     Projects inside How I developed this year, and Get in touch closes the page inside Where I'm going next. */
+     and Projects inside How I developed this year. Get in touch follows section 7 as a closing block. */
   [
     function () { return buildAbout([buildKnow()]); },
     function () { return buildLearn([buildHobbies()]); },
     buildTalks, buildIndustry, buildBeyond,
     function () { return buildYear([buildProjects()]); },
-    function () { return buildNext([buildContact()]); }
+    buildNext
   ].forEach(function (fn) { var s = fn(); if (s) main.appendChild(s); });
+  /* Get in touch is not a numbered section: it closes the page after section 7. */
+  var closing = buildContact(); if (closing) main.appendChild(closing);
   $$('.rail-total').forEach(function (el) { el.textContent = ' / ' + pad(NAV.length); });
   buildFooter();
 
   doc.title = C.first + ' ' + C.last + ' | SWE';
   $('#mark').textContent = C.first + ' ' + C.last;
   if (has(C.linkedin)) $('#li').href = C.linkedin; else $('#li').remove();
+  if (has(C.github)) $('#gh').href = C.github; else $('#gh').remove();
 
   var phCount = $$('.ph').length;
   console.info('[portfolio] ' + phCount + ' placeholder(s) left. Search for the pencil mark in content.js to find them.');

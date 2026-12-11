@@ -25,14 +25,15 @@ window.SITE = {
   /* ---------- BASICS ---------- */
   first: "Halim",
   last: "Adam",
-  role: "Immersive Software Engineering student at the University of Limerick",
+  role: "[ISE] Student @ the University of Limerick",
   lede: "First-year student who enjoys finding solutions, having a challenge, and eating food.",
   photo: "images/pfp.webp",                         // e.g. "images/photo.jpg"  (leave "" to show the photo frame placeholder)
   photoAlt: "Portrait of Halim Adam",
   linkedin: "https://www.linkedin.com/in/halim-adam-swe",   // required by the assignment
   github: "https://github.com/halimadam",
   email: "halimadam.swe@gmail.com",
-  cv: "",                            // e.g. "files/halim-adam-cv.pdf"  (see HOW-TO-EDIT.md about phone numbers)
+  cv: "",                            // e.g. "files/halim-adam-cv.pdf". Setting this adds a "Download my CV" button inside About me
+  footerCv: "files/halim-adam-cv.pdf", // the highlighted CV link in the footer
 
   /* ---------- ABOUT ME (homepage) ---------- */
   about: {
@@ -53,31 +54,21 @@ window.SITE = {
   /* ---------- LEARN MORE (values and strengths) ---------- */
   learn: {
     title: "Learn more",
+    greeting: "Hey, I'm Halim.",
     intro: "As someone who hadn't held much interest in software until starting at ISE, I'm aiming to grow as much as possible, and learn everything I can about software and programming. Coming from a family of doctors and nurses, I have decided to take a different path in life and pursue something I find to be a challenge. I have always had a variety of interests as I grew up, from learning different languages (not programming ones!) to playing all kinds of sport, so becoming a software engineer is just a new chapter in my life.",
     strengths: [
       { name: "Analytical", note: "Snooker modelling project - Applied Mathemetics" },
       { name: "Disciplined", note: "Consistent home workouts and calorie tracking" },
       { name: "Takes ownership", note: "Tines hackathon - homepage for VolunteerHub" }
     ],
+    /* One short paragraph per value. */
     values: [
       {
         name: "Honesty",
-        why: "Being honest is what makes us human and allows us to connect with others.",
-        how: "I like to be clear on what I can do, and share my ideas on what we can do better.",
-        example: "Gave honest feedback to my teammates on a Computer Organisation group project."
+        text: "Being honest is what makes us human and allows us to connect with others. I like to be clear on what I can do, and share my ideas on what we can do better. I gave honest feedback to my teammates on a Computer Organisation group project."
       },
-      {
-        name: "Consistency",
-        why: "",
-        how: "",
-        example: ""
-      },
-      {
-        name: "Curiousity",
-        why: "",
-        how: "",
-        example: ""
-      }
+      { name: "Consistency", text: "✎ A short paragraph on why this value matters to you and where it shows." },
+      { name: "Curiousity", text: "✎ A short paragraph on why this value matters to you and where it shows." }
     ],
     /* Evidence from your CV that could back up the values above. Edit or delete. */
     evidence: [
@@ -98,7 +89,7 @@ window.SITE = {
     ],
     education: [
       { title: "BSc/MSc Immersive Software Engineering", where: "University of Limerick", when: "Sep 2026 to present", note: "" },
-      { title: "Leaving Certificate", where: "Mungret Community College", when: "Sep 2020 to Jun 2026", note: "578 points. Applied Maths H1." }
+      { title: "Leaving Certificate", where: "Mungret Community College", when: "Sep 2020 to Jun 2026", note: "577 points. Applied Maths H1." }
     ],
     experience: [
       { title: "Engineering placement (LCVP)", where: "Kirby Group Engineering", when: "Feb 2025", note: "One-week placement. Completed a short cybersecurity course set by the team." },
@@ -178,10 +169,7 @@ window.SITE = {
           "Was later asked to join the ISE advisory board, and founded Stokka, a profitable ERP for inventory tracking and management that also received sizable funding.",
           "Advice on finding connections, capital funding, and being ambitious."
         ],
-        keyMessage: "✎ What were the key messages?",
-        surprise: "✎ What surprised you?",
-        challenged: "✎ What challenged your thinking?",
-        career: "✎ How might this influence your career decisions?",
+        discussion: "✎ Your own discussion of the talk: what stood out, what surprised or challenged you, and how it may shape your career.",
         images: [ { src: "images/talk-eoin-obrien.webp", alt: "Eoin O'Brien presenting Problems, Pivots, Profits to the class" } ],
         slides: "",                  // e.g. "files/eoin-slides.pdf"
         link: ""                     // e.g. a LinkedIn post or the speaker's website
@@ -198,10 +186,7 @@ window.SITE = {
           "They have worked at different companies, and not all of them the same type.",
           "Talk to people to get promoted, and learn to work through both the work and the socialising."
         ],
-        keyMessage: "✎ What were the key messages?",
-        surprise: "✎ What surprised you?",
-        challenged: "✎ What challenged your thinking?",
-        career: "✎ How might this influence your career decisions?",
+        discussion: "✎ Your own discussion of the talk: what stood out, what surprised or challenged you, and how it may shape your career.",
         images: [
           { src: "images/talk-residency-1.webp", alt: "Two third-year ISE students presenting The ISE Journey" },
           { src: "images/talk-residency-2.webp", alt: "The ISE Journey residency talk, seen from the back of the room" }
@@ -218,10 +203,7 @@ window.SITE = {
           "The speaker did arts in college, then computer science, then sustainability.",
           "They travelled around the world on Erasmus."
         ],
-        keyMessage: "✎ What were the key messages?",
-        surprise: "✎ What surprised you?",
-        challenged: "✎ What challenged your thinking?",
-        career: "✎ How might this influence your career decisions?",
+        discussion: "✎ Your own discussion of the talk: what stood out, what surprised or challenged you, and how it may shape your career.",
         images: [
           { src: "images/talk-shannonside-1.webp", alt: "Shannonside Capital talk: Sustainable competitive advantage, a Zoopla case study" },
           { src: "images/talk-shannonside-2.webp", alt: "Shannonside Capital group discussion slide on the restaurant business" }
@@ -238,10 +220,7 @@ window.SITE = {
           "Surround yourself with people who will support you, not people who will drag you down.",
           "Ask: is it real, can you win, is it worth it?"
         ],
-        keyMessage: "✎ What were the key messages?",
-        surprise: "✎ What surprised you?",
-        challenged: "✎ What challenged your thinking?",
-        career: "✎ How might this influence your career decisions?",
+        discussion: "✎ Your own discussion of the talk: what stood out, what surprised or challenged you, and how it may shape your career.",
         images: [ { src: "images/talk-george-dierberger.webp", alt: "Dr George Dierberger speaking in front of his title slide" } ],
         slides: "",
         link: ""
@@ -254,10 +233,7 @@ window.SITE = {
         notes: [
           "A talk on interview skills, with tips and tricks, from the founder of Hilt."
         ],
-        keyMessage: "✎ What were the key messages?",
-        surprise: "✎ What surprised you?",
-        challenged: "✎ What challenged your thinking?",
-        career: "✎ How might this influence your career decisions?",
+        discussion: "✎ Your own discussion of the talk: what stood out, what surprised or challenged you, and how it may shape your career.",
         images: [ { src: "images/talk-hilt.webp", alt: "Sinead English, founder of Hilt, presenting to the class" } ],
         slides: "",
         link: ""
@@ -279,15 +255,7 @@ window.SITE = {
         actions: "✎ What will you do as a result?",
         images: [],
         link: ""
-      }
-    ]
-  },
-
-  /* ---------- BEYOND THE CLASSROOM (volunteering, societies, community) ---------- */
-  beyond: {
-    title: "Beyond the classroom",
-    intro: "",
-    items: [
+      },
       {
         title: "Tines x ISE Hackathon",
         role: "Team member, built the homepage for VolunteerHub",
@@ -309,19 +277,33 @@ window.SITE = {
     ]
   },
 
+  /* ---------- BEYOND THE CLASSROOM (volunteering, societies, community) ---------- */
+  beyond: {
+    title: "Beyond the classroom",
+    intro: "",
+    items: [
+      {
+        title: "✎ Volunteering, society, mentoring or community activity",
+        role: "✎ your role",
+        date: "✎ date",
+        contribution: "✎ What did you contribute?",
+        impact: "✎ What was the impact on others?",
+        growth: "✎ What was the impact on your own development?",
+        skills: [],
+        images: [],
+        link: ""
+      }
+    ]
+  },
+
   /* ---------- HOW I DEVELOPED THIS YEAR ---------- */
   year: {
     title: "How I developed this year",
     intro: "✎ A short overview of how you have grown this year.",
-    /* The assignment requires evidence of both of these. */
-    required: [
-      { title: "Library Skills Programme", done: "✎ Completed on (date)", note: "✎ What did you take from it?", images: [] },
-      { title: "Assignment Toolkit", done: "✎ Completed on (date)", note: "✎ What did you take from it?", images: [] }
-    ],
     /* Each activity follows Situation, Learning, Application, Next step. */
     items: [
       {
-        title: "Blog with a CI/CD pipeline (CS4421)",
+        title: "Blog with a CI/CD pipeline (DevOps)",
         situation: "Built and deployed an Astro blog with an automated GitHub Actions pipeline and AWS infrastructure as code.",
         learning: "✎ What did you learn?",
         application: "✎ How have you applied, or how will you apply, it?",
@@ -335,15 +317,8 @@ window.SITE = {
         application: "✎ How have you applied, or how will you apply, it?",
         next: "✎ What development remains?",
         images: []
-      },
-      {
-        title: "✎ Workshop, certification or training activity",
-        situation: "✎ What was the activity?",
-        learning: "✎ What did you learn?",
-        application: "✎ How have you applied, or how will you apply, it?",
-        next: "✎ What development remains?",
-        images: []
       }
+
     ]
   },
 
