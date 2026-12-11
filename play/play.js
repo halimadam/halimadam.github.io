@@ -14,15 +14,15 @@
   /* ---------- portfolio sections & 1-line preview descriptions ----------
      These are the 7 sections the assignment asks for (same ids as the main page).
      What used to be separate sections now live inside them:
-       What I know + Get in touch -> About, Hobbies -> Learn more, Projects -> This year. */
+       What I know -> About, Hobbies -> Learn more, Projects -> This year, Get in touch -> Next steps. */
   var SUMMARIES = {
-    about: 'ISE student at UL: background, skills, education & contact',
+    about: 'ISE student at UL: background, skills, education & experience',
     learn: 'Strengths, guiding values, evidence & life away from the keyboard',
     talks: 'Notes & reflections from guest speakers and industry talks',
     industry: 'Reflections from Career Connect & employer networking',
     beyond: 'Hackathons, volunteering & leadership outside the classroom',
     year: 'First-year growth, required toolkits, projects & activities',
-    next: '12-month goals & curated reading and learning resources'
+    next: '12-month goals, reading list & how to get in touch'
   };
 
   function buildSections() {

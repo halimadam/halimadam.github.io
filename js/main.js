@@ -333,9 +333,9 @@
       })) : null);
   }
 
-  function buildNext() {
+  function buildNext(extra) {
     var N = C.next; if (!N) return null;
-    return section('next', 'Next steps', N.title || 'Where I\'m going next', null, P(N.intro, 'intro'),
+    return section('next', 'Next steps', N.title || 'Where I\'m going next', extra, P(N.intro, 'intro'),
       has(N.goals) ? h('h3', { class: 'sub', style: 'margin-top:0' }, 'Goals for the next 12 months') : null,
       has(N.goals) ? h('div', { class: 'grid g3' }, N.goals.map(function (g, i) {
         return h('article', { class: 'goal reveal' }, h('span', { class: 'big-no' }, pad(i + 1)), h('h3', null, T(g.goal)), field('Why it matters', g.why), field('What I will do', g.actions), field('Target date', g.target));
@@ -379,14 +379,14 @@
   /* ---------- assemble ---------- */
   var main = $('#main');
   main.appendChild(buildHero());
-  /* 7 chapters, matching the assignment. What I know and Get in touch sit inside About me, Away from the keyboard
-     inside Learn more, and Projects inside How I developed this year. */
+  /* 7 chapters, matching the assignment. What I know sits inside About me, Away from the keyboard inside Learn more,
+     Projects inside How I developed this year, and Get in touch closes the page inside Where I'm going next. */
   [
-    function () { return buildAbout([buildKnow(), buildContact()]); },
+    function () { return buildAbout([buildKnow()]); },
     function () { return buildLearn([buildHobbies()]); },
     buildTalks, buildIndustry, buildBeyond,
     function () { return buildYear([buildProjects()]); },
-    buildNext
+    function () { return buildNext([buildContact()]); }
   ].forEach(function (fn) { var s = fn(); if (s) main.appendChild(s); });
   $$('.rail-total').forEach(function (el) { el.textContent = ' / ' + pad(NAV.length); });
   buildFooter();
