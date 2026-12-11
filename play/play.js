@@ -11,19 +11,18 @@
     return !!(reduceMotionQuery && reduceMotionQuery.matches);
   };
 
-  /* ---------- portfolio sections & 1-line preview descriptions ---------- */
+  /* ---------- portfolio sections & 1-line preview descriptions ----------
+     These are the 7 sections the assignment asks for (same ids as the main page).
+     What used to be separate sections now live inside them:
+       What I know + Get in touch -> About, Hobbies -> Learn more, Projects -> This year. */
   var SUMMARIES = {
-    about: 'ISE student at UL — background, key skills & career interests',
-    learn: 'Core strengths, guiding values & teamwork evidence',
-    know: 'Java, Python, C, DevOps tools, education & experience',
-    projects: 'Robocode, Hardware Analysis Tool, CI/CD Blog & Snooker Modelling',
+    about: 'ISE student at UL: background, skills, education & contact',
+    learn: 'Strengths, guiding values, evidence & life away from the keyboard',
     talks: 'Notes & reflections from guest speakers and industry talks',
     industry: 'Reflections from Career Connect & employer networking',
-    beyond: 'Activities, volunteering & leadership outside the classroom',
-    year: 'First-year growth, required toolkits & STAR reflections',
-    next: '12-month goals & curated reading and learning resources',
-    hobbies: 'Basketball, table tennis, pool, reading, anime & chess',
-    contact: 'Connect on LinkedIn, GitHub or email'
+    beyond: 'Hackathons, volunteering & leadership outside the classroom',
+    year: 'First-year growth, required toolkits, projects & activities',
+    next: '12-month goals & curated reading and learning resources'
   };
 
   function buildSections() {
@@ -34,31 +33,23 @@
       return v !== null && v !== undefined && v !== false;
     };
     var list = [];
-    list.push({ id: 'about', label: 'About' });
+    list.push({ id: 'about', label: 'About me' });
     if (C.learn) list.push({ id: 'learn', label: 'Learn more' });
-    if (C.know) list.push({ id: 'know', label: 'What I know' });
-    if (C.projects && has(C.projects.items)) list.push({ id: 'projects', label: 'Projects' });
-    if (C.talks && has(C.talks.items)) list.push({ id: 'talks', label: 'Talks' });
+    if (C.talks && has(C.talks.items)) list.push({ id: 'talks', label: 'From others' });
     if (C.industry && has(C.industry.items)) list.push({ id: 'industry', label: 'Industry' });
     if (C.beyond && has(C.beyond.items)) list.push({ id: 'beyond', label: 'Beyond class' });
     if (C.year) list.push({ id: 'year', label: 'This year' });
     if (C.next) list.push({ id: 'next', label: 'Next steps' });
-    if (C.hobbies && has(C.hobbies.items)) list.push({ id: 'hobbies', label: 'Hobbies' });
-    if (C.contact) list.push({ id: 'contact', label: 'Contact' });
 
     if (list.length <= 1) {
       list = [
-        { id: 'about', label: 'About' },
+        { id: 'about', label: 'About me' },
         { id: 'learn', label: 'Learn more' },
-        { id: 'know', label: 'What I know' },
-        { id: 'projects', label: 'Projects' },
-        { id: 'talks', label: 'Talks' },
+        { id: 'talks', label: 'From others' },
         { id: 'industry', label: 'Industry' },
         { id: 'beyond', label: 'Beyond class' },
         { id: 'year', label: 'This year' },
-        { id: 'next', label: 'Next steps' },
-        { id: 'hobbies', label: 'Hobbies' },
-        { id: 'contact', label: 'Contact' }
+        { id: 'next', label: 'Next steps' }
       ];
     }
 

@@ -142,17 +142,41 @@
       mediaBox);
   }
 
-  /* ---------- section scaffolding ---------- */
+  /* ---------- section scaffolding ----------
+     The portfolio has 7 chapters (the sections the assignment asks for). Each chapter is a two-column
+     layout: a rail that stays pinned for as long as you are inside the chapter (big number, the chapter
+     name, a small index of what it contains and a progress line) and a body that scrolls past it.
+     Extra material (What I know, Get in touch, Away from the keyboard, Projects) is nested inside the
+     chapter it belongs to as a sub-block, so nothing is removed. */
   var NAV = [];
-  function section(id, label, title) {
-    var kids = Array.prototype.slice.call(arguments, 3);
+  var SUBS = [];   /* every sub-block id and the chapter that owns it, so old links like /#projects still land */
+  function block(id, title) {
+    var kids = Array.prototype.slice.call(arguments, 2);
+    return h('div', { class: 'subsec', id: id, role: 'group', 'aria-labelledby': id + '-h', 'data-label': title },
+      h('h3', { class: 'subsec-title', id: id + '-h', tabindex: '-1' }, title),
+      kids);
+  }
+  function section(id, label, title, extra) {
+    var kids = Array.prototype.slice.call(arguments, 4);
+    var subs = (extra || []).filter(Boolean);
     NAV.push({ id: id, label: label });
-    var alt = NAV.length % 2 === 0;
+    subs.forEach(function (sb) { SUBS.push({ id: sb.id, parent: id }); });
+    var n = NAV.length, alt = n % 2 === 0;
+    var index = subs.length ? h('ul', { class: 'rail-index' },
+      [h('li', null, h('a', { href: '#' + id, 'data-target': id }, label))].concat(subs.map(function (sb) {
+        return h('li', null, h('a', { href: '#' + sb.id, 'data-target': sb.id }, sb.getAttribute('data-label')));
+      }))) : null;
     return h('section', { id: id, class: 'sec' + (alt ? ' alt' : ''), 'aria-labelledby': id + '-h' },
       h('div', { class: 'wrap' },
-        h('div', { class: 'sec-head' },
-          h('h2', { id: id + '-h', tabindex: '-1', class: 'slash' }, title)),
-        kids));
+        h('div', { class: 'sec-grid' },
+          h('div', { class: 'sec-rail' },
+            h('span', { class: 'rail-ghost', 'aria-hidden': 'true' }, pad(n)),
+            h('div', { class: 'rail-in' },
+              h('p', { class: 'rail-no', 'aria-hidden': 'true' }, pad(n), h('span', { class: 'rail-total' })),
+              h('h2', { id: id + '-h', tabindex: '-1', class: 'slash' }, title),
+              index,
+              h('span', { class: 'rail-bar', 'aria-hidden': 'true' }, h('i')))),
+          h('div', { class: 'sec-body' }, kids, subs))));
   }
 
   /* ---------- HERO ---------- */
@@ -189,9 +213,9 @@
   }
 
   /* ---------- SECTIONS ---------- */
-  function buildAbout() {
+  function buildAbout(extra) {
     var a = C.about || {};
-    return section('about', 'About', a.title || 'About me',
+    return section('about', 'About me', a.title || 'About me', extra,
       h('div', { class: 'feat' },
         h('div', { class: 'feat-text prose reveal' },
           (a.bio || []).map(function (p, i) { return P(p, i === 0 ? 'lead' : null); }),
@@ -202,9 +226,9 @@
         media(has(a.image) ? [a.image] : [], 'A photo of you goes here', 'tall')));
   }
 
-  function buildLearn() {
+  function buildLearn(extra) {
     var L = C.learn; if (!L) return null;
-    return section('learn', 'Learn more', L.title || 'Learn more',
+    return section('learn', 'Learn more', L.title || 'Learn more', extra,
       (Array.isArray(L.intro) ? L.intro : [L.intro]).map(function (t) { return P(t, 'intro'); }),
       has(L.strengths) ? h('div', { class: 'statements' }, L.strengths.map(function (s, i) {
         return h('div', { class: 'statement reveal' }, h('span', { class: 'big-no' }, pad(i + 1)), h('h3', null, T(s.name)), P(s.note));
@@ -227,7 +251,7 @@
   }
   function buildKnow() {
     var K = C.know; if (!K) return null;
-    return section('know', 'What I know', K.title || 'What I know',
+    return block('know', K.title || 'What I know',
       has(K.skills) ? h('div', { class: 'skillrows' }, K.skills.map(function (g) {
         return h('div', { class: 'skillrow reveal' }, h('h3', null, T(g.group)), chips(g.items));
       })) : null,
@@ -240,7 +264,7 @@
 
   function buildProjects() {
     var Pj = C.projects; if (!Pj || !has(Pj.items)) return null;
-    return section('projects', 'Projects', Pj.title || 'Projects', P(Pj.intro, 'intro'),
+    return block('projects', Pj.title || 'Projects', P(Pj.intro, 'intro'),
       h('div', { class: 'feats' }, Pj.items.map(function (p, i) {
         return feat(i, 0, [
           h('div', { class: 'card-top' }, h('h3', null, T(p.title)), has(p.status) ? h('span', { class: 'badge' }, p.status) : null),
@@ -252,7 +276,7 @@
 
   function buildTalks() {
     var Tk = C.talks; if (!Tk || !has(Tk.items)) return null;
-    return section('talks', 'Talks', Tk.title || 'What I learned from others', P(Tk.intro, 'intro'),
+    return section('talks', 'From others', Tk.title || 'What I learned from others', null, P(Tk.intro, 'intro'),
       h('div', { class: 'talks' }, Tk.items.map(function (t, i) {
         return h('article', { class: 'talk' + (i % 2 ? ' flip' : '') },
           h('div', { class: 'talk-side reveal' },
@@ -270,7 +294,7 @@
 
   function buildIndustry() {
     var I = C.industry; if (!I || !has(I.items)) return null;
-    return section('industry', 'Industry', I.title || 'Engaging with industry', P(I.intro, 'intro'),
+    return section('industry', 'Industry', I.title || 'Engaging with industry', null, P(I.intro, 'intro'),
       h('div', { class: 'feats' }, I.items.map(function (e, i) {
         return feat(i, 1, [
           h('h3', null, T(e.title)), has(e.date) ? h('p', { class: 'meta' }, T(e.date)) : null,
@@ -282,7 +306,7 @@
 
   function buildBeyond() {
     var B = C.beyond; if (!B || !has(B.items)) return null;
-    return section('beyond', 'Beyond class', B.title || 'Beyond the classroom', P(B.intro, 'intro'),
+    return section('beyond', 'Beyond class', B.title || 'Beyond the classroom', null, P(B.intro, 'intro'),
       h('div', { class: 'feats' }, B.items.map(function (e, i) {
         return feat(i, 0, [
           h('h3', null, T(e.title)), has(e.role) || has(e.date) ? h('p', { class: 'meta' }, [T(e.role), has(e.date) ? ' | ' : '', has(e.date) ? T(e.date) : '']) : null,
@@ -292,9 +316,9 @@
       })));
   }
 
-  function buildYear() {
+  function buildYear(extra) {
     var Y = C.year; if (!Y) return null;
-    return section('year', 'This year', Y.title || 'How I developed this year', P(Y.intro, 'intro'),
+    return section('year', 'This year', Y.title || 'How I developed this year', extra, P(Y.intro, 'intro'),
       has(Y.required) ? h('div', { class: 'grid g2' }, Y.required.map(function (r) {
         return h('article', { class: 'panel check reveal' }, h('span', { html: CHECK_ICON }),
           h('div', null, h('h3', null, T(r.title)), has(r.done) ? h('p', { class: 'meta' }, T(r.done)) : null, P(r.note), gallery(r.images)));
@@ -311,7 +335,7 @@
 
   function buildNext() {
     var N = C.next; if (!N) return null;
-    return section('next', 'Next steps', N.title || 'Where I\'m going next', P(N.intro, 'intro'),
+    return section('next', 'Next steps', N.title || 'Where I\'m going next', null, P(N.intro, 'intro'),
       has(N.goals) ? h('h3', { class: 'sub', style: 'margin-top:0' }, 'Goals for the next 12 months') : null,
       has(N.goals) ? h('div', { class: 'grid g3' }, N.goals.map(function (g, i) {
         return h('article', { class: 'goal reveal' }, h('span', { class: 'big-no' }, pad(i + 1)), h('h3', null, T(g.goal)), field('Why it matters', g.why), field('What I will do', g.actions), field('Target date', g.target));
@@ -326,7 +350,7 @@
 
   function buildHobbies() {
     var Hb = C.hobbies; if (!Hb || !has(Hb.items)) return null;
-    return section('hobbies', 'Hobbies', Hb.title || 'Away from the keyboard', P(Hb.intro, 'intro'),
+    return block('hobbies', Hb.title || 'Away from the keyboard', P(Hb.intro, 'intro'),
       h('div', { class: 'tiles' }, Hb.items.map(function (x) {
         return h('div', { class: 'tile reveal' }, h('h3', null, T(x.name)), P(x.note), gallery(x.images));
       })));
@@ -335,7 +359,7 @@
   function buildContact() {
     var K = C.contact; if (!K) return null;
     var emailOk = has(C.email) && !isPh(C.email);
-    return section('contact', 'Contact', K.title || 'Get in touch',
+    return block('contact', K.title || 'Get in touch',
       h('div', { class: 'cta reveal' },
         P(K.text, 'intro'),
         h('ul', { class: 'contact' },
@@ -355,8 +379,16 @@
   /* ---------- assemble ---------- */
   var main = $('#main');
   main.appendChild(buildHero());
-  [buildAbout, buildLearn, buildKnow, buildProjects, buildTalks, buildIndustry, buildBeyond, buildYear, buildNext, buildHobbies, buildContact]
-    .forEach(function (fn) { var s = fn(); if (s) main.appendChild(s); });
+  /* 7 chapters, matching the assignment. What I know and Get in touch sit inside About me, Away from the keyboard
+     inside Learn more, and Projects inside How I developed this year. */
+  [
+    function () { return buildAbout([buildKnow(), buildContact()]); },
+    function () { return buildLearn([buildHobbies()]); },
+    buildTalks, buildIndustry, buildBeyond,
+    function () { return buildYear([buildProjects()]); },
+    buildNext
+  ].forEach(function (fn) { var s = fn(); if (s) main.appendChild(s); });
+  $$('.rail-total').forEach(function (el) { el.textContent = ' / ' + pad(NAV.length); });
   buildFooter();
 
   doc.title = C.first + ' ' + C.last + ' | SWE';
@@ -484,7 +516,11 @@
     cancelFlight();
     if (K.timer) { clearTimeout(K.timer); K.timer = 0; kw.style.opacity = ''; }
     var an = anchorFor(heading);
-    var target = { x: an.x, y: an.y + (startY - endY), a: an.a, s: an.s };   /* where the heading will be once the page has scrolled */
+    /* The heading lives in a rail that sticks to the top, so once the page has scrolled to the section the heading sits at
+       the same spot inside its rail, with the rail at its stuck position. */
+    var rail = $('.sec-rail', sec), railTop = rail ? rail.getBoundingClientRect().top : 0;
+    var stuckTop = rail ? (parseFloat(getComputedStyle(rail).top) || 0) : 0;
+    var target = { x: an.x, y: an.y - railTop + stuckTop, a: an.a, s: an.s };
 
     if (reduceMotion()) {
       scrollTo(0, endY);
@@ -580,6 +616,60 @@
     } else if (b < 0.9 && docked) { docked = false; swordEl.classList.remove('thud'); }
   }
 
+  /* ---------- chapters: pinned rail, progress, fade between sections ----------
+     Each chapter's rail is position: sticky (see style.css), so the chapter name stays put while you read the
+     chapter and is carried away when the chapter ends. Here we only add the polish that CSS cannot do:
+       --p        how far through the chapter you are (0 to 1), drives the progress line and the ghost numeral
+       opacity    the rail fades in as its chapter arrives and out as the next one takes over
+       .on        which entry of the rail index you are currently reading */
+  var chapters = $$('.sec').map(function (sec) {
+    return {
+      sec: sec, rail: $('.sec-rail', sec), bar: $('.rail-bar i', sec), ghost: $('.rail-ghost', sec),
+      links: $$('.rail-index a', sec).map(function (a) { return { a: a, el: doc.getElementById(a.getAttribute('data-target')) }; }),
+      active: -1
+    };
+  });
+  function chapterFrame() {
+    var vh = innerHeight, rm = reduceMotion();
+    chapters.forEach(function (c) {
+      var r = c.sec.getBoundingClientRect();
+      if (r.bottom < -vh * 0.5 || r.top > vh * 1.5) return;          /* far away: nothing to update */
+      var span = r.height - vh, p = span > 0 ? clamp(-r.top / span, 0, 1) : 0;
+      c.bar.style.transform = 'scaleX(' + p.toFixed(4) + ')';
+      if (!rm) {
+        var inn = eIO(clamp((vh - r.top) / (vh * 0.55), 0, 1)), out = eIO(clamp((vh - r.bottom) / (vh * 0.55), 0, 1));
+        c.rail.style.opacity = Math.min(inn, 1 - out).toFixed(3);
+        c.ghost.style.transform = 'translate3d(0,' + ((0.5 - p) * 14).toFixed(2) + 'vh,0)';
+      } else { c.rail.style.opacity = ''; c.ghost.style.transform = ''; }
+      if (c.links.length) {
+        var act = 0;
+        c.links.forEach(function (l, i) { if (i && l.el && l.el.getBoundingClientRect().top < vh * 0.42) act = i; });
+        if (act !== c.active) {
+          c.active = act;
+          c.links.forEach(function (l, i) { l.a.classList.toggle('on', i === act); if (i === act) l.a.setAttribute('aria-current', 'location'); else l.a.removeAttribute('aria-current'); });
+        }
+      }
+    });
+  }
+  /* rail index: scroll to a part of the chapter */
+  function scrollToPart(id) {
+    var el = doc.getElementById(id); if (!el) return;
+    var compact = innerWidth <= 960, top = el.getBoundingClientRect().top + scrollY;
+    var y = el.classList.contains('sec') ? top : top - (compact ? 130 : 110);
+    smoothTo(clamp(y, 0, doc.documentElement.scrollHeight - innerHeight), 700);
+    history.replaceState(null, '', '#' + id);
+  }
+  doc.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('.rail-index a'); if (!a) return;
+    e.preventDefault(); scrollToPart(a.getAttribute('data-target'));
+  });
+  /* links from before the sections were merged (/#projects, /#know, /#hobbies, /#contact) still land in the right place */
+  function landOnHash() {
+    var id = location.hash.slice(1), el = id && doc.getElementById(id); if (!el) return;
+    var compact = innerWidth <= 960, top = el.getBoundingClientRect().top + scrollY;
+    scrollTo(0, el.classList.contains('sec') ? top : Math.max(0, top - (compact ? 130 : 110)));
+  }
+
   /* ---------- scroll-driven effects ---------- */
   var parts = $$('[data-speed]'), photoEl = $('#photo'), heroCopy = $('#hero-copy'), bar = $('#bar'), fill = $('#progress-fill');
   var depthEl = $('#depth'), lastY = scrollY, vel = 0, ticking = false;
@@ -604,6 +694,7 @@
     fill.style.transform = 'scaleY(' + (max > 0 ? clamp(y / max, 0, 1) : 0).toFixed(4) + ')';
     depthEl.style.opacity = (0.75 * (max > 0 ? clamp(y / max, 0, 1) : 0)).toFixed(3);   /* even, gradual: 75% overlay at the very bottom */
     katanaFrame(y);
+    chapterFrame();
     follow();
     checkReveals();
     ticking = false;
@@ -975,8 +1066,7 @@
 
   toRest(); onScroll();
   if (location.hash && doc.getElementById(location.hash.slice(1))) {
-    var id = location.hash.slice(1);
-    requestAnimationFrame(function () { var s = doc.getElementById(id); if (s && s.classList.contains('sec')) { scrollTo(0, s.getBoundingClientRect().top + scrollY); onScroll(); } });
+    requestAnimationFrame(function () { landOnHash(); onScroll(); });
   }
   window.__portfolio = { jumpTo: jumpTo, state: function () { return K.state; }, kunai: function () { return { x: K.x, y: K.y, a: K.a }; } };
 })();

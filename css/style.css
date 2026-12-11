@@ -235,27 +235,61 @@ main, footer { position: relative; z-index: 1; }
 .btn.primary { background: var(--peach); border-color: var(--peach); color: #1a211f; }
 .btn.primary:hover { background: #ffe0c2; border-color: #ffe0c2; color: #1a211f; }
 
-/* ---------- sections ---------- */
-.wrap { width: 100%; max-width: 1060px; margin: 0 auto; padding: 0 var(--gut); }
-.sec { padding: clamp(54px, 9vh, 100px) 0 clamp(30px, 5vh, 56px); scroll-margin-top: 0; counter-increment: sec; }
-.sec-head { position: relative; min-height: 150px; padding-top: 8px; margin-bottom: clamp(26px, 4vw, 46px); display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-start; }
-.sec-head::before { content: counter(sec, decimal-leading-zero); font-family: var(--f-head); font-weight: 600; font-size: .9rem; letter-spacing: .22em; color: var(--tan); margin-bottom: .55em; }
-.sec-head h2:focus { outline: none; }
-.sec-head h2 { font-size: clamp(2rem, 4.6vw, 3.3rem); font-weight: 700; letter-spacing: -.005em; padding-right: 64px; padding-bottom: .3em; outline-offset: 8px; }
-.sec-head::after { content: ""; position: absolute; left: 0; bottom: 0; height: 2px; width: 100%; border-radius: 2px; background: linear-gradient(90deg, var(--tan), rgba(217, 176, 140, 0) 70%); }
+/* ---------- sections: pinned chapters ----------
+   Each section is a chapter with two columns. The rail (number, name, index, progress) is position: sticky and
+   stays on screen for the whole chapter. The body scrolls past it. When the chapter ends the rail is carried
+   away with it while the next chapter's rail arrives, and main.js fades one out and the other in. */
+.wrap { width: 100%; max-width: 1360px; margin: 0 auto; padding: 0 var(--gut); }
+.sec { position: relative; counter-increment: sec; scroll-margin-top: 0; min-height: 170vh; }   /* even a short chapter stays pinned for a while, so every section gets its moment */
+.sec::before { content: ""; position: absolute; left: var(--gut); right: var(--gut); top: 0; height: 1px; background: linear-gradient(90deg, transparent, var(--line) 18%, var(--line) 82%, transparent); }
+.sec-grid { display: grid; grid-template-columns: 300px minmax(0, 1fr); column-gap: clamp(36px, 4vw, 64px); align-items: start; }
+.sec.alt .sec-grid { grid-template-columns: minmax(0, 1fr) 300px; }
+.sec.alt .sec-rail { order: 2; text-align: right; }
+
+.sec-rail {
+  position: sticky; top: 0; height: 100vh; height: 100svh; display: flex; flex-direction: column; justify-content: center;
+  padding: 96px 0 48px; will-change: opacity;
+}
+.rail-ghost {
+  position: absolute; left: 0; right: 0; top: 50%; margin-top: -.5em; z-index: -1; pointer-events: none; user-select: none;
+  font: 700 clamp(12rem, 22vw, 20rem)/1 var(--f-head); letter-spacing: -.04em; color: transparent; -webkit-text-stroke: 1.5px rgba(217, 176, 140, .12);
+  white-space: nowrap; overflow: visible; will-change: transform;
+}
+.sec:not(.alt) .rail-ghost { left: -.08em; right: auto; }
+.sec.alt .rail-ghost { right: -.08em; left: auto; }
+.rail-in { position: relative; display: flex; flex-direction: column; align-items: flex-start; }
+.sec.alt .rail-in { align-items: flex-end; }
+.rail-no { font: 600 .9rem/1 var(--f-head); letter-spacing: .22em; color: var(--tan); margin: 0 0 1.1em; }
+.rail-total { color: var(--muted); opacity: .7; }
+.sec-rail h2 { font-size: clamp(2rem, 3.1vw, 3rem); font-weight: 700; letter-spacing: -.01em; line-height: 1.08; padding-bottom: .35em; outline-offset: 8px; position: relative; max-width: 100%; }
+.sec-rail h2:focus { outline: none; }
+.sec-rail h2::after { content: ""; position: absolute; left: 0; bottom: 0; height: 2px; width: 100%; border-radius: 2px; background: linear-gradient(90deg, var(--tan), rgba(217, 176, 140, 0) 75%); }
+.sec.alt .sec-rail h2::after { background: linear-gradient(270deg, var(--tan), rgba(217, 176, 140, 0) 75%); }
+.rail-index { list-style: none; margin: 1.6em 0 0; display: grid; gap: 2px; width: 100%; }
+.rail-index a {
+  display: block; padding: 6px 0 6px 14px; font: 500 .95rem/1.3 var(--f-head); color: var(--muted); text-decoration: none; border-left: 2px solid var(--line);
+  transition: color .2s, border-color .2s;
+}
+.sec.alt .rail-index a { padding: 6px 14px 6px 0; border-left: 0; border-right: 2px solid var(--line); }
+.rail-index a:hover, .rail-index a:focus-visible { color: var(--peach); }
+.rail-index a.on { color: var(--text); border-color: var(--peach); }
+.rail-bar { display: block; width: 100%; height: 2px; margin-top: 2em; background: rgba(209, 232, 226, .1); border-radius: 2px; overflow: hidden; }
+.rail-bar i { display: block; height: 100%; transform-origin: left; transform: scaleX(0); background: linear-gradient(90deg, var(--peach), var(--teal-bright)); }
+.sec.alt .rail-bar i { transform-origin: right; }
+
+/* The body starts a little way down: the first thing you see on arriving is the chapter name on its own, then the
+   content rises in beside it. It also ends with room so the rail is released only after the last item is read. */
+.sec-body { container: secbody / inline-size; padding: 30vh 0 14vh; min-width: 0; }
+.subsec { margin-top: clamp(80px, 14vh, 150px); scroll-margin-top: 110px; }
+.subsec-title { font-size: clamp(1.7rem, 3vw, 2.3rem); font-weight: 700; letter-spacing: -.005em; margin-bottom: 1em; padding-top: 1.1em; position: relative; outline: none; }
+.subsec-title::before { content: ""; position: absolute; left: 0; top: 0; width: 56px; height: 2px; border-radius: 2px; background: var(--tan); }
 @keyframes ring { from { transform: scale(.3); opacity: 1; } to { transform: scale(3.4); opacity: 0; } }
 
-/* every second section mirrors its heading to the right, so the page does not read the same all the way down */
-.sec.alt .sec-head { align-items: flex-end; text-align: right; }
-.sec.alt .sec-head h2 { padding-right: 0; padding-left: 64px; }
-.sec.alt .sec-head::after { background: linear-gradient(270deg, var(--tan), rgba(217, 176, 140, 0) 70%); }
-
 .intro { color: var(--muted); font-size: 1.1rem; max-width: 62ch; margin-bottom: 2em; }
-.sec.alt .intro { margin-left: auto; text-align: right; }
 /* "Learn more" intro: one justified paragraph. Justified only where the column is wide enough to avoid gappy lines;
    on phones it falls back to the normal left-aligned text. */
 @media (min-width: 861px) {
-  #learn .intro { max-width: 68ch; text-align: justify; text-align-last: right; hyphens: auto; -webkit-hyphens: auto; }
+  #learn .intro { max-width: 68ch; text-align: justify; text-align-last: left; hyphens: auto; -webkit-hyphens: auto; }
 }
 h3.sub { font-size: 1.3rem; margin: 2.6em 0 1em; }
 .prose p { max-width: 62ch; }
@@ -481,26 +515,70 @@ dialog p { text-align: center; margin: 8px 0 0; color: var(--muted); }
   .step-col + .step-col { border-left: 0; border-top: 1px dashed var(--line); padding-top: 14px; }
   .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .tile, .tile:nth-child(1), .tile:nth-child(6) { grid-column: span 1; }
-  .sec.alt .sec-head, .sec.alt .intro { text-align: left; align-items: flex-start; margin-left: 0; }
-  .sec.alt .sec-head h2 { padding-left: 0; padding-right: 64px; }
-  .sec.alt .sec-head::after { background: linear-gradient(90deg, var(--tan), rgba(217, 176, 140, 0) 70%); }
   .js .sec.alt .slash { clip-path: inset(0 100% 0 0); }
   .js .feat .feat-text.reveal, .js .feat.flip .feat-text.reveal, .js .talk .talk-side.reveal, .js .talk.flip .talk-side.reveal { transform: translateY(22px); }
 }
 @media (max-width: 560px) {
   body { font-size: 1rem; }
   .li { padding: 8px 12px; font-size: .88rem; }
-  .sec-head { min-height: 128px; }
-  .sec-head h2, .sec.alt .sec-head h2 { padding-right: 54px; }
   .panel, .step-row { padding: 20px 20px; }
   .hero-copy { padding-bottom: 130px; }
   .tiles { grid-template-columns: 1fr; }
 }
 
+/* ---------- narrow screens: the rail becomes a slim bar that stays pinned under the top bar ---------- */
+@media (max-width: 960px) {
+  .sec-grid, .sec.alt .sec-grid { display: block; }
+  .sec.alt .sec-rail { text-align: left; }
+  .sec-rail, .sec.alt .sec-rail {
+    top: 50px; height: auto; display: block; padding: 8px 0 12px; z-index: 20; margin: 0 calc(var(--gut) * -1); padding-left: var(--gut); padding-right: var(--gut);
+    background: linear-gradient(to bottom, rgba(26, 33, 31, .94) 70%, rgba(26, 33, 31, 0));
+    -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+  }
+  .rail-ghost, .rail-index { display: none; }
+  .rail-in, .sec.alt .rail-in { flex-direction: row; flex-wrap: wrap; align-items: baseline; gap: 0 12px; }
+  .rail-no, .sec.alt .rail-no { margin: 0; font-size: .78rem; }
+  .sec-rail h2 { font-size: clamp(1.15rem, 4.6vw, 1.5rem); padding-bottom: 0; }
+  .sec-rail h2::after { display: none; }
+  .rail-bar { margin-top: 8px; flex: 0 0 100%; }
+  .sec.alt .rail-bar i { transform-origin: left; }
+  .sec { min-height: 0; }
+  .sec-body { padding: 28px 0 14vh; }
+  .subsec { margin-top: 72px; scroll-margin-top: 130px; }
+}
+
+/* The body column is narrower now that the rail takes a share of the width, so layouts react to the width of the
+   column itself rather than to the window. */
+@container secbody (max-width: 900px) {
+  .g3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .step-cols { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 0; }
+  .step-col:nth-child(odd) { padding-left: 0; border-left: 0; }
+  .step-col:nth-child(n+3) { border-top: 1px dashed var(--line); padding-top: 14px; }
+  .tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .tile, .tile:nth-child(1), .tile:nth-child(6) { grid-column: span 2; }
+}
+@container secbody (max-width: 760px) {
+  .feat, .feat.flip, .talk, .talk.flip { grid-template-columns: 1fr; }
+  .feat.flip .feat-text, .talk.flip .talk-side { order: 0; }
+  .feat-media, .feat.flip .feat-media { box-shadow: 10px 10px 0 -3px rgba(17, 100, 102, .5); margin-right: 10px; }
+  .g3, .g2, .statements, .reading, .reflect { grid-template-columns: 1fr; }
+  .statement + .statement { border-left: 0; border-top: 1px solid var(--line); }
+  .value-row { grid-template-columns: 1fr; gap: 12px; }
+  .skillrow { grid-template-columns: 1fr; }
+  .step-cols { grid-template-columns: 1fr; gap: 16px; }
+  .step-col, .step-col:first-child, .step-col:nth-child(odd) { padding: 0; }
+  .step-col + .step-col, .step-col:nth-child(n+3) { border-left: 0; border-top: 1px dashed var(--line); padding-top: 14px; }
+  .js .feat .feat-text.reveal, .js .feat.flip .feat-text.reveal, .js .talk .talk-side.reveal, .js .talk.flip .talk-side.reveal { transform: translateY(22px); }
+  .js .feat .feat-text.reveal.in, .js .feat.flip .feat-text.reveal.in, .js .talk .talk-side.reveal.in, .js .talk.flip .talk-side.reveal.in { transform: none; }
+}
+@container secbody (max-width: 560px) { .tiles { grid-template-columns: 1fr; } .tile, .tile:nth-child(1), .tile:nth-child(6) { grid-column: span 1; } }
+
 /* ---------- reduced motion: no flying, no parallax, content always visible ---------- */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
   .js .slash, .js .sec.alt .slash { clip-path: none; }
+  .sec-rail { opacity: 1 !important; }
+  .rail-ghost { transform: none !important; }
   .js .reveal, .js .feat .feat-text.reveal, .js .feat.flip .feat-text.reveal, .js .talk .talk-side.reveal, .js .talk.flip .talk-side.reveal, .js .reveal.reveal-media { opacity: 1; transform: none; }
 }
 
@@ -521,10 +599,17 @@ dialog p { text-align: center; margin: 8px 0 0; color: var(--muted); }
   .panel, .tile, .reading li, .notes, .chips li, .quote, .step-row, .cta { background: #fff !important; border-color: #bbb !important; box-shadow: none; }
   .panel, .step-row, .quote { break-inside: avoid; }
   .js .slash, .js .reveal { clip-path: none !important; opacity: 1 !important; transform: none !important; }
-  .sec { padding: 22px 0 6px; break-inside: auto; }
-  .sec-head { min-height: 0; }
-  .sec-head h2 { color: #111; }
-  .field h4, .step-col h4, .skillrow h3, .feat-no, .sec-head::before, .mini { color: #8a5a22; }
+  .sec { padding: 22px 0 6px; break-inside: auto; min-height: 0; }
+  .sec::before, .rail-ghost, .rail-index, .rail-bar { display: none !important; }
+  .sec-grid, .sec.alt .sec-grid { display: block; }
+  .sec-rail, .sec.alt .sec-rail { position: static; height: auto; padding: 0; opacity: 1 !important; text-align: left; display: block; background: none; margin: 0; }
+  .rail-in, .sec.alt .rail-in { align-items: flex-start; }
+  .sec-body { padding: 0; }
+  .subsec { margin-top: 28px; }
+  .sec-rail h2, .subsec-title { color: #111; }
+  .sec-rail h2::after { display: none; }
+  .field h4, .step-col h4, .skillrow h3, .feat-no, .rail-no, .mini { color: #8a5a22; }
+  .subsec-title::before { background: #8a5a22; }
   .notes h4, .chips.tags li, .timeline .where, a { color: #0a5560; }
   .big-no { -webkit-text-stroke: 1px #8a5a22; }
   .btn { background: #fff; color: #111; border: 1px solid #999; }
