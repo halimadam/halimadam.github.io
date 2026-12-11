@@ -95,9 +95,45 @@
       img.addEventListener('error', function () { console.warn('[portfolio] Picture not found:', im.src); placeholder(); });
       box.appendChild(h('button', { type: 'button', class: 'thumb', 'aria-label': 'Enlarge picture' + (im.alt ? ': ' + im.alt : ''), onclick: function () { openLightbox(im); } }, img));
     } else placeholder();
+    var all = normImgs(list);
+    if (all.length > 1) {
+      box.classList.add('has-collage');
+      box.appendChild(h('span', { class: 'more-badge', 'aria-hidden': 'true' }, all.length + ' photos'));
+      var timer;
+      var open = function () {
+        if (!window.matchMedia('(hover: hover)').matches) return;   /* touch screens use the gallery under the text */
+        clearTimeout(timer); timer = setTimeout(function () { showCollage(all); }, 110);
+      };
+      var close = function () { clearTimeout(timer); hideCollage(); };
+      box.addEventListener('mouseenter', open); box.addEventListener('mouseleave', close);
+      box.addEventListener('focusin', open); box.addEventListener('focusout', close);
+    }
     return box;
   }
-  function rest(list) { return gallery(normImgs(list).slice(1)); }
+
+  /* Hover collage: every photo from an entry fanned out large over a darkened page. It never takes
+     the pointer, so moving off the thumbnail always closes it. */
+  var collageEl;
+  function showCollage(list) {
+    if (!collageEl) { collageEl = h('div', { class: 'collage', 'aria-hidden': 'true' }); doc.body.appendChild(collageEl); }
+    collageEl.innerHTML = '';
+    var grid = h('div', { class: 'collage-grid', 'data-n': Math.min(list.length, 6) });
+    list.slice(0, 6).forEach(function (im, i) {
+      var p = h('img', { src: im.src, alt: '' });
+      p.style.setProperty('--r', ((i % 2 ? 1 : -1) * (0.8 + (i % 3) * 0.5)).toFixed(1) + 'deg');
+      grid.appendChild(p);
+    });
+    collageEl.appendChild(grid);
+    void collageEl.offsetWidth;
+    collageEl.classList.add('on');
+  }
+  function hideCollage() { if (collageEl) collageEl.classList.remove('on'); }
+  /* on a mouse the collage shows everything, so the small gallery under the text is only for touch screens */
+  function rest(list) {
+    var g = gallery(normImgs(list).slice(1));
+    if (g && normImgs(list).length > 1) g.classList.add('touch-only');
+    return g;
+  }
   /* One text-and-picture row. Every second row is mirrored. */
   function feat(i, off, textKids, mediaBox) {
     var flip = (i + off) % 2 === 1;

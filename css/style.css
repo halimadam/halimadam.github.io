@@ -294,6 +294,36 @@ h3.sub { font-size: 1.3rem; margin: 2.6em 0 1em; }
   font-family: var(--f-head); font-size: .92rem;
 }
 .media-ph svg { opacity: .85; }
+.more-badge {
+  position: absolute; right: 12px; bottom: 12px; z-index: 2; pointer-events: none; padding: 3px 12px; border-radius: 999px;
+  font: 600 .8rem/1.4 var(--f-head); color: #1a211f; background: var(--peach); box-shadow: 0 4px 14px rgba(0, 0, 0, .35);
+}
+.feat-media.has-collage .thumb { cursor: zoom-in; }
+@media (hover: hover) { .gallery.touch-only { display: none; } }
+
+/* hover collage: all of an entry's photos, enlarged over a darkened page */
+.collage {
+  position: fixed; inset: 0; z-index: 200; display: grid; place-items: center; pointer-events: none;
+  background: rgba(4, 6, 6, .92); opacity: 0; visibility: hidden; transition: opacity .25s ease, visibility 0s linear .25s;
+}
+.collage.on { opacity: 1; visibility: visible; transition: opacity .25s ease; }
+.collage-grid {
+  --w: min(1100px, 92vw); width: var(--w); height: min(78vh, calc(var(--w) * .64)); display: grid; gap: 14px;
+  transform: scale(.88); transition: transform .35s cubic-bezier(.2, .8, .2, 1);
+}
+.collage.on .collage-grid { transform: scale(1); }
+.collage-grid img {
+  width: 100%; height: 100%; min-height: 0; object-fit: cover; border-radius: 16px; border: 1px solid var(--line);
+  box-shadow: 0 18px 44px rgba(0, 0, 0, .55); rotate: var(--r, 0deg);
+}
+.collage-grid[data-n="2"] { grid-template-columns: 1fr 1fr; }
+.collage-grid[data-n="3"] { grid-template-columns: 1.4fr 1fr; grid-template-rows: 1fr 1fr; }
+.collage-grid[data-n="3"] img:first-child { grid-row: span 2; }
+.collage-grid[data-n="4"] { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; }
+.collage-grid[data-n="5"] { grid-template-columns: 1.3fr 1fr 1fr; grid-template-rows: 1fr 1fr; }
+.collage-grid[data-n="5"] img:first-child { grid-row: span 2; }
+.collage-grid[data-n="6"] { grid-template-columns: repeat(3, 1fr); grid-template-rows: 1fr 1fr; }
+@media (prefers-reduced-motion: reduce) { .collage, .collage-grid { transition: none; } .collage-grid img { rotate: 0deg; } }
 
 /* ---------- talks: a header column and a notes column, mirrored on every other talk ---------- */
 .talks { display: grid; gap: clamp(56px, 8vw, 96px); }
@@ -478,7 +508,7 @@ dialog p { text-align: center; margin: 8px 0 0; color: var(--muted); }
 @media print {
   :root { color-scheme: light; }
   body { background: #fff; color: #111; font-size: 11pt; }
-  #wind, .depth, .progress, .bar, .kunai, .katana, .hero-art, .skip, dialog, .media-ph, .feat-media:not(:has(img)) { display: none !important; }
+  #wind, .depth, .progress, .bar, .kunai, .katana, .hero-art, .skip, dialog, .collage, .more-badge, .media-ph, .feat-media:not(:has(img)) { display: none !important; }
   .hero { min-height: 0; }
   .hero-copy { padding: 0 0 20px; transform: none !important; opacity: 1 !important; }
   .photo { position: relative; left: 0; top: 0; transform: none !important; opacity: 1 !important; visibility: visible !important; box-shadow: none; margin: 0 0 12px; }

@@ -123,7 +123,7 @@ window.SITE = {
         summary: "Designing and tuning a robot's movement, targeting and strategy for a league and 1v1 playoffs.",
         tags: ["Java"],
         links: [],                   // e.g. [{ label: "Source code", url: "https://github.com/..." }]
-        images: []                   // e.g. [{ src: "images/robot.png", alt: "The robot in a match", caption: "" }]
+        images: [ { src: "images/project-robocode.webp", alt: "Robocode arena with two robots, Aliens and PahPineapple, each at 100 energy" } ]
       },
       {
         title: "Hardware Analysis Tool",
@@ -134,7 +134,7 @@ window.SITE = {
         mine: "I built the memory hierarchy explorer: stride and pointer-chase timing tests that measure CPU cache line size and cache sizes, checked against the values the OS reports.",
         tags: ["Java", "Git and GitHub"],
         links: [{ label: "Repository", url: "https://github.com/fionnmowlds07-a11y/CompOrg-project" }],
-        images: []
+        images: [ { src: "images/project-hardware-tool.webp", alt: "Hardware Analysis Tool output: stride test results for CPU cache line size" } ]
       },
       {
         title: "Blog with a CI/CD pipeline",
@@ -144,7 +144,7 @@ window.SITE = {
         summary: "A blog built and deployed through an automated GitHub Actions pipeline, with AWS infrastructure defined as code (CDK) and Vitest tests.",
         tags: ["Astro", "TypeScript", "GitHub Actions", "AWS CDK", "Vitest"],
         links: [{ label: "Repository", url: "https://github.com/halimadam/CS4421-Astro-Blog" }],
-        images: []
+        images: [ { src: "images/project-blog.webp", alt: "Homepage of the blog: A little life between the shots" } ]
       },
       {
         title: "Snooker shot modelling",
@@ -154,7 +154,7 @@ window.SITE = {
         summary: "Modelled a snooker pot over four iterations using momentum, restitution and friction. Found the optimal impact angle (about 27°) and the minimum cue-ball speed (about 0.94 m/s).",
         tags: ["Applied maths", "Modelling"],
         links: [],
-        images: []
+        images: [ { src: "images/project-snooker.webp", alt: "Hand-drawn diagram of the snooker shot model, showing the cushion, the ball and the impact angle" } ]
       }
     ]
   },
@@ -182,7 +182,7 @@ window.SITE = {
         surprise: "✎ What surprised you?",
         challenged: "✎ What challenged your thinking?",
         career: "✎ How might this influence your career decisions?",
-        images: [],                  // e.g. [{ src: "images/eoin-1.jpg", alt: "Eoin speaking", caption: "" }]
+        images: [ { src: "images/talk-eoin-obrien.webp", alt: "Eoin O'Brien presenting Problems, Pivots, Profits to the class" } ],
         slides: "",                  // e.g. "files/eoin-slides.pdf"
         link: ""                     // e.g. a LinkedIn post or the speaker's website
       },
@@ -202,7 +202,10 @@ window.SITE = {
         surprise: "✎ What surprised you?",
         challenged: "✎ What challenged your thinking?",
         career: "✎ How might this influence your career decisions?",
-        images: [],
+        images: [
+          { src: "images/talk-residency-1.webp", alt: "Two third-year ISE students presenting The ISE Journey" },
+          { src: "images/talk-residency-2.webp", alt: "The ISE Journey residency talk, seen from the back of the room" }
+        ],
         slides: "",
         link: ""
       },
@@ -224,10 +227,10 @@ window.SITE = {
         link: ""
       },
       {
-        title: "✎ Talk title",
-        speaker: "George ✎ surname",
+        title: "How to do everything right and still fail",
+        speaker: "Dr George Dierberger",
         speakerRole: "",
-        date: "✎ date",
+        date: "18 Nov 2026",
         notes: [
           "Surround yourself with people who will support you, not people who will drag you down.",
           "Ask: is it real, can you win, is it worth it?"
@@ -236,7 +239,7 @@ window.SITE = {
         surprise: "✎ What surprised you?",
         challenged: "✎ What challenged your thinking?",
         career: "✎ How might this influence your career decisions?",
-        images: [],
+        images: [ { src: "images/talk-george-dierberger.webp", alt: "Dr George Dierberger speaking in front of his title slide" } ],
         slides: "",
         link: ""
       }
@@ -267,14 +270,21 @@ window.SITE = {
     intro: "",
     items: [
       {
-        title: "✎ Activity name (society, volunteering, hackathon, mentoring...)",
-        role: "✎ Your role",
+        title: "Tines x ISE Hackathon",
+        role: "Team member, built the homepage for VolunteerHub",
         date: "✎ dates",
         contribution: "✎ What did you contribute?",
         impact: "✎ What was the impact on others?",
         growth: "✎ What was the impact on your own development?",
         skills: [],                  // e.g. ["Teamwork", "Leadership"]
-        images: [],
+        images: [
+          { src: "images/tines-1.webp", alt: "The team presenting their VolunteerHub homepage to the room" },
+          { src: "images/tines-2.webp", alt: "Teammates gathered together while planning" },
+          { src: "images/tines-3.webp", alt: "Four teammates around a laptop and a whiteboard" },
+          { src: "images/tines-4.webp", alt: "The team presenting the project while others watch" },
+          { src: "images/tines-5.webp", alt: "Wide shot of the hackathon room" },
+          { src: "images/tines-6.webp", alt: "A Tines talk slide, From two founders to a unicorn" }
+        ],
         link: ""
       }
     ]
