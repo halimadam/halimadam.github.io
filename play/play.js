@@ -874,7 +874,7 @@
     /* section label pill above backboard */
     var labelY = by - 16;
     var fontSize = clamp(Math.round(hp.bbW * 0.155), 11, 15);
-    ctx.font = '700 ' + fontSize + 'px "Chakra Petch", "Segoe UI", system-ui, sans-serif';
+    ctx.font = '700 ' + fontSize + 'px "DM Sans", "Segoe UI", system-ui, sans-serif';
     var tw = ctx.measureText(hp.label).width;
     var pillW = tw + 18;
     var pillH = fontSize + 11;
@@ -1215,7 +1215,7 @@
 
     ctx.save();
     var fontSize = W < 680 ? 12 : 13;
-    ctx.font = '500 ' + fontSize + 'px "Albert Sans", "Segoe UI", system-ui, sans-serif';
+    ctx.font = '500 ' + fontSize + 'px "DM Sans", "Segoe UI", system-ui, sans-serif';
     var tw = ctx.measureText(text).width;
     var padX = 14;
     var boxW = Math.min(W - 24, tw + padX * 2);
@@ -1275,7 +1275,7 @@
       var rise = swishTime * 22;
       ctx.save();
       ctx.globalAlpha = pop;
-      ctx.font = '700 16px "Chakra Petch", "Segoe UI", system-ui, sans-serif';
+      ctx.font = '700 16px "DM Sans", "Segoe UI", system-ui, sans-serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.shadowColor = 'rgba(255, 203, 154, 0.85)';
