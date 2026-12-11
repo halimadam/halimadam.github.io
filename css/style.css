@@ -218,7 +218,7 @@ a.icon-btn { text-decoration: none; }
   margin: 0 0 .22em; color: #D1E8E2; filter: url(#bubble); display: inline-block; padding: 0 .12em .12em 0; transform: translateZ(0);
 }
 .name span { display: block; }
-@media (max-height: 760px) { .hero-copy { padding-top: 150px; } .name { font-size: clamp(3.6rem, min(16.5vw, 17vh), 11rem); } .lede { display: none; } .hero-links { margin-top: 1em; } }
+@media (max-height: 760px) { .hero-copy { padding-top: clamp(84px, 14vh, 150px); } .name { font-size: clamp(3.4rem, min(16.5vw, 15vh), 11rem); } .lede { font-size: 1rem; margin-bottom: .5em; } .hero-links { margin-top: .8em; } }
 @media (max-width: 1100px) { .name { filter: url(#bubble-md); } }
 @media (max-width: 700px) { .name { filter: url(#bubble-sm); } }
 .name .name-2 { margin-left: .5em; }
