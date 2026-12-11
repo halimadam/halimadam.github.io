@@ -170,7 +170,7 @@ window.SITE = {
         title: "Career talk: from final-year project to funded startups",
         speaker: "Eoin O'Brien",
         speakerRole: "Founder of Tracworx and Stokka, ISE advisory board member",
-        date: "✎ date",
+        date: "18 Nov 2026",
         notes: [
           "Founded Tracworx with two others in his final year, and it doubled as his final year project.",
           "They provided software and tracking hardware, originally to help University Hospital Limerick with patient tracking.",
@@ -222,7 +222,10 @@ window.SITE = {
         surprise: "✎ What surprised you?",
         challenged: "✎ What challenged your thinking?",
         career: "✎ How might this influence your career decisions?",
-        images: [],
+        images: [
+          { src: "images/talk-shannonside-1.webp", alt: "Shannonside Capital talk: Sustainable competitive advantage, a Zoopla case study" },
+          { src: "images/talk-shannonside-2.webp", alt: "Shannonside Capital group discussion slide on the restaurant business" }
+        ],
         slides: "",
         link: ""
       },
@@ -240,6 +243,22 @@ window.SITE = {
         challenged: "✎ What challenged your thinking?",
         career: "✎ How might this influence your career decisions?",
         images: [ { src: "images/talk-george-dierberger.webp", alt: "Dr George Dierberger speaking in front of his title slide" } ],
+        slides: "",
+        link: ""
+      },
+      {
+        title: "Interview skills, tips and tricks",
+        speaker: "Founder of Hilt",
+        speakerRole: "an interview preparation company",
+        date: "✎ date",
+        notes: [
+          "A talk on interview skills, with tips and tricks for performing well."
+        ],
+        keyMessage: "✎ What were the key messages?",
+        surprise: "✎ What surprised you?",
+        challenged: "✎ What challenged your thinking?",
+        career: "✎ How might this influence your career decisions?",
+        images: [ { src: "images/talk-hilt.webp", alt: "The founder of Hilt presenting to the class" } ],
         slides: "",
         link: ""
       }
@@ -272,7 +291,7 @@ window.SITE = {
       {
         title: "Tines x ISE Hackathon",
         role: "Team member, built the homepage for VolunteerHub",
-        date: "✎ dates",
+        date: "2 Dec 2026",
         contribution: "✎ What did you contribute?",
         impact: "✎ What was the impact on others?",
         growth: "✎ What was the impact on your own development?",
