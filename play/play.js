@@ -1277,6 +1277,28 @@
     requestAnimationFrame(loop);
   }
 
+  /* Back/forward cache (e.g. swiping back) restores the page exactly as it was left, mid-swish with the
+     ball faded out and navigation already used up, so start a fresh round. */
+  window.addEventListener('pageshow', function (e) {
+    if (!e.persisted) return;
+    navigated = false;
+    isDragging = false;
+    activePointerId = null;
+    lockedIndex = -1;
+    lastAnnouncedIndex = -1;
+    prediction = { points: [], hitIndex: -1 };
+    particles = [];
+    rings = [];
+    hoops.forEach(function (hp) {
+      hp.highlight = 0;
+      hp.swishAnim = 0;
+    });
+    canvas.classList.remove('aiming', 'locked');
+    if (srStatus) srStatus.textContent = '';
+    lastFrame = 0;
+    resetBall();
+  });
+
   window.addEventListener('resize', layout);
   layout();
   resetBall();
