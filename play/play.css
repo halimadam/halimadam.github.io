@@ -93,11 +93,6 @@ body {
   color: var(--text);
 }
 
-.play-hint {
-  font-size: .9rem;
-  color: var(--muted);
-}
-
 .back-btn {
   pointer-events: auto;
   display: inline-flex;
@@ -165,7 +160,6 @@ body {
 }
 
 @media (max-width: 680px) {
-  .play-hint { display: none; }
   .esc-key { display: none; }
   .back-btn { padding: 8px 14px; font-size: .86rem; }
 }

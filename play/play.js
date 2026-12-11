@@ -71,7 +71,7 @@
 
   /* ---------- state & layout constants ---------- */
   var DT = 1 / 120;
-  var POST_R = 4.5;
+  var CATCH = 1.55; // scoring window as a multiple of the rim half-width: forgiving on purpose
   var MIN_PULL = 14;
   var BOB_SPEED = 0.95;
 
@@ -79,7 +79,7 @@
   var H = 0;
   var dpr = 1;
   var G = 1400;
-  var ballR = 20;
+  var ballR = 31;
   var maxPull = 135;
   var maxSpeed = 1750;
   var launchX = 0;
@@ -112,6 +112,8 @@
   var physicsTime = 0;
   var physicsAcc = 0;
   var lastFrame = 0;
+  var hasShot = false; // the hand hint goes away once the visitor has taken a shot
+  var squash = 0;
 
   function clamp(v, a, b) {
     return Math.max(a, Math.min(b, v));
@@ -154,10 +156,11 @@
     var spanW = Math.max(260, W - sidePad * 2);
     var slotW = spanW / maxCols;
 
-    ballR = isDesktop
+    var hoopUnit = isDesktop
       ? clamp(Math.min(slotW * 0.132, H * 0.03), 16, 22)
       : clamp(slotW * 0.175, 13, 17);
-    var rimHalfW = ballR * 1.65;
+    ballR = hoopUnit * 1.55;
+    var rimHalfW = hoopUnit * 1.65;
     var bbW = rimHalfW * 2.55;
     var bbH = bbW * 0.66;
     bobAmp = clamp(H * 0.0075, 4, 6.5);
@@ -266,6 +269,7 @@
       ball.y = launchY;
     }
 
+    buildBallSprite();
     initStreaks();
   }
 
@@ -299,6 +303,7 @@
     missTimer = -1;
     scoredHoop = null;
     physicsAcc = 0;
+    squash = 0;
     canvas.classList.remove('flying');
   }
 
@@ -329,36 +334,10 @@
       for (var i = 0; i < hoops.length; i++) {
         var hp = hoops[i];
         var hy = hoopYAt(hp, timeAtStep);
-        var posts = [hp.x - hp.rimHalfW, hp.x + hp.rimHalfW];
-        for (var p = 0; p < 2; p++) {
-          var px = posts[p];
-          var py = hy;
-          var dx = s.x - px;
-          var dy = s.y - py;
-          var dist = Math.hypot(dx, dy);
-          var minDist = ballR + POST_R;
-          if (dist > 0.0001 && dist < minDist) {
-            var nx = dx / dist;
-            var ny = dy / dist;
-            s.x = px + nx * minDist;
-            s.y = py + ny * minDist;
-            var vn = s.vx * nx + s.vy * ny;
-            if (vn < 0) {
-              var rest = 0.62;
-              s.vx -= (1 + rest) * vn * nx;
-              s.vy -= (1 + rest) * vn * ny;
-              var tx = -ny;
-              var ty = nx;
-              var vt = s.vx * tx + s.vy * ty;
-              s.omega = clamp(vt / ballR, -16, 16);
-            }
-          }
-        }
-
         if (prevY <= hy && s.y > hy && s.vy > 0) {
           var frac = (hy - prevY) / (s.y - prevY);
           var crossX = prevX + (s.x - prevX) * frac;
-          if (Math.abs(crossX - hp.x) <= hp.rimHalfW - 2) {
+          if (Math.abs(crossX - hp.x) <= hp.rimHalfW * CATCH) {
             scoredIndex = i;
             break;
           }
@@ -500,6 +479,7 @@
 
     if (!cancelled && d.mag >= MIN_PULL) {
       gameState = 'flying';
+      hasShot = true;
       ball.x = d.ballX;
       ball.y = d.ballY;
       ball.vx = d.vx;
@@ -574,6 +554,7 @@
   /* ---------- update loop ---------- */
   function update(dt) {
     idleTime += dt;
+    squash = Math.max(0, squash - dt * 7);
 
     for (var i = 0; i < hoops.length; i++) {
       var hp = hoops[i];
@@ -621,6 +602,7 @@
           ball.vy = -Math.abs(ball.vy) * 0.56;
           ball.vx *= 0.85;
           ball.omega = ball.vx / ballR;
+          squash = 1;
           if (missTimer < 0) missTimer = 0;
         }
       }
@@ -810,12 +792,12 @@
     ctx.strokeStyle = 'rgba(255, 203, 154, 0.20)';
     ctx.lineWidth = 1.4;
     ctx.beginPath();
-    ctx.arc(launchX, launchY, ballR * 2.5, 0, Math.PI * 2);
+    ctx.arc(launchX, launchY, ballR * 1.75, 0, Math.PI * 2);
     ctx.stroke();
 
     ctx.strokeStyle = 'rgba(42, 166, 163, 0.22)';
     ctx.beginPath();
-    ctx.arc(launchX, launchY, ballR * 3.3, Math.PI * 1.08, Math.PI * 1.92);
+    ctx.arc(launchX, launchY, ballR * 2.3, Math.PI * 1.08, Math.PI * 1.92);
     ctx.stroke();
 
     ctx.fillStyle = 'rgba(42, 166, 163, 0.16)';
@@ -986,7 +968,7 @@
 
   function drawSlingshotBand(d) {
     if (!isDragging || d.mag < 4) return;
-    var anchorOffset = ballR * 1.15;
+    var anchorOffset = ballR * 1.35;
     var leftAnchor = { x: launchX - anchorOffset, y: launchY + 4 };
     var rightAnchor = { x: launchX + anchorOffset, y: launchY + 4 };
     var pullBack = {
@@ -1068,6 +1050,52 @@
     ctx.restore();
   }
 
+  /* Leather, pebble grain and seams are painted once into a sprite that spins with the ball.
+     The lighting is drawn on top each frame so it stays put while the ball rotates. */
+  var ballSprite = document.createElement('canvas');
+
+  function buildBallSprite() {
+    var size = Math.ceil(ballR * 2 * dpr);
+    ballSprite.width = size;
+    ballSprite.height = size;
+    var g = ballSprite.getContext('2d');
+    g.setTransform(size / 200, 0, 0, size / 200, size / 2, size / 2); // draw on a radius-100 ball
+
+    g.beginPath();
+    g.arc(0, 0, 100, 0, Math.PI * 2);
+    g.clip();
+    g.fillStyle = '#E8782F';
+    g.fillRect(-100, -100, 200, 200);
+
+    /* pebble grain on a staggered grid */
+    for (var row = 0, y = -100; y <= 100; y += 9, row++) {
+      for (var x = -100 + (row % 2) * 5; x <= 100; x += 10) {
+        g.fillStyle = 'rgba(112, 42, 8, 0.28)';
+        g.beginPath();
+        g.arc(x, y, 2.5, 0, Math.PI * 2);
+        g.fill();
+        g.fillStyle = 'rgba(255, 196, 138, 0.22)';
+        g.beginPath();
+        g.arc(x - 1.2, y - 1.2, 1.4, 0, Math.PI * 2);
+        g.fill();
+      }
+    }
+
+    g.strokeStyle = '#2b1a12';
+    g.lineWidth = 7.5;
+    g.lineCap = 'round';
+    g.beginPath();
+    g.moveTo(0, -102);
+    g.lineTo(0, 102);
+    g.moveTo(-102, 0);
+    g.lineTo(102, 0);
+    g.moveTo(-70, -74);
+    g.bezierCurveTo(-24, -38, -24, 38, -70, 74);
+    g.moveTo(70, -74);
+    g.bezierCurveTo(24, -38, 24, 38, 70, 74);
+    g.stroke();
+  }
+
   function drawBasketball() {
     if (ball.alpha <= 0.01) return;
 
@@ -1082,82 +1110,100 @@
       ctx.strokeStyle = 'rgba(255, 203, 154, ' + ((1 - pulse) * 0.36).toFixed(3) + ')';
       ctx.lineWidth = 1.5;
       ctx.stroke();
+    }
 
-      ctx.font = '600 13px "Chakra Petch", "Segoe UI", system-ui, sans-serif';
-      ctx.fillStyle = 'rgba(155, 181, 173, 0.9)';
-      ctx.textAlign = 'center';
-      ctx.fillText('Drag back to shoot', launchX, launchY + ballR + 30);
+    /* squash against the floor, keeping the bottom edge planted */
+    if (squash > 0 && !reduceMotion()) {
+      ctx.translate(ball.x, ball.y + ballR);
+      ctx.scale(1 + 0.18 * squash, 1 - 0.18 * squash);
+      ctx.translate(-ball.x, -ball.y - ballR);
     }
 
     /* outer soft glow */
     ctx.shadowColor = lockedIndex >= 0
-      ? 'rgba(255, 203, 154, 0.52)'
-      : 'rgba(255, 203, 154, 0.28)';
-    ctx.shadowBlur = lockedIndex >= 0 ? 30 : 20;
+      ? 'rgba(255, 170, 90, 0.7)'
+      : 'rgba(255, 150, 70, 0.42)';
+    ctx.shadowBlur = lockedIndex >= 0 ? 34 : 22;
     ctx.beginPath();
     ctx.arc(ball.x, ball.y, ballR, 0, Math.PI * 2);
-    ctx.fillStyle = '#E6B78C';
+    ctx.fillStyle = '#E8782F';
     ctx.fill();
     ctx.shadowBlur = 0;
 
-    /* clip to sphere for dynamic seams + shading */
-    ctx.save();
-    ctx.beginPath();
-    ctx.arc(ball.x, ball.y, ballR, 0, Math.PI * 2);
-    ctx.clip();
-
     ctx.save();
     ctx.translate(ball.x, ball.y);
-    ctx.rotate(ball.angle);
-    var sc = ballR / 100;
-    ctx.scale(sc, sc);
-    ctx.strokeStyle = 'rgba(44, 53, 49, 0.88)';
-    ctx.lineWidth = 4.2;
-    ctx.lineCap = 'round';
-
-    var seamShift = Math.sin(ball.angle * 0.7) * 16;
-    ctx.beginPath();
-    ctx.moveTo(seamShift * 0.35, -104);
-    ctx.quadraticCurveTo(seamShift, 0, seamShift * 0.35, 104);
-    ctx.moveTo(-104, 0);
-    ctx.lineTo(104, 0);
-    ctx.moveTo(-66, -78);
-    ctx.bezierCurveTo(-28 + seamShift * 0.4, -36, -28 + seamShift * 0.4, 36, -66, 78);
-    ctx.moveTo(66, -78);
-    ctx.bezierCurveTo(28 + seamShift * 0.4, -36, 28 + seamShift * 0.4, 36, 66, 78);
-    ctx.stroke();
+    ctx.rotate(ball.angle - 0.38);
+    ctx.drawImage(ballSprite, -ballR, -ballR, ballR * 2, ballR * 2);
     ctx.restore();
 
-    /* spherical highlight and shadow matching homepage .moon-shade */
+    /* fixed spherical highlight and shadow */
+    ctx.beginPath();
+    ctx.arc(ball.x, ball.y, ballR, 0, Math.PI * 2);
     var hi = ctx.createRadialGradient(
-      ball.x - ballR * 0.34, ball.y - ballR * 0.44, ballR * 0.04,
-      ball.x - ballR * 0.34, ball.y - ballR * 0.44, ballR * 0.9
+      ball.x - ballR * 0.36, ball.y - ballR * 0.44, ballR * 0.04,
+      ball.x - ballR * 0.36, ball.y - ballR * 0.44, ballR * 0.85
     );
-    hi.addColorStop(0, 'rgba(255, 244, 230, 0.62)');
-    hi.addColorStop(1, 'rgba(255, 244, 230, 0)');
+    hi.addColorStop(0, 'rgba(255, 240, 220, 0.55)');
+    hi.addColorStop(1, 'rgba(255, 240, 220, 0)');
     ctx.fillStyle = hi;
-    ctx.fillRect(ball.x - ballR, ball.y - ballR, ballR * 2, ballR * 2);
+    ctx.fill();
 
     var sh = ctx.createRadialGradient(
-      ball.x + ballR * 0.4, ball.y + ballR * 0.52, ballR * 0.5,
-      ball.x + ballR * 0.4, ball.y + ballR * 0.52, ballR * 1.45
+      ball.x - ballR * 0.25, ball.y - ballR * 0.3, ballR * 0.55,
+      ball.x - ballR * 0.1, ball.y - ballR * 0.12, ballR * 1.2
     );
-    sh.addColorStop(0, 'rgba(26, 33, 31, 0)');
-    sh.addColorStop(1, 'rgba(26, 33, 31, 0.62)');
+    sh.addColorStop(0, 'rgba(40, 14, 4, 0)');
+    sh.addColorStop(1, 'rgba(40, 14, 4, 0.66)');
     ctx.fillStyle = sh;
-    ctx.fillRect(ball.x - ballR, ball.y - ballR, ballR * 2, ballR * 2);
+    ctx.fill();
 
-    ctx.restore();
-
-    /* outer teal ring matching homepage */
-    ctx.beginPath();
-    ctx.arc(ball.x, ball.y, ballR + 5.5, 0, Math.PI * 2);
-    ctx.strokeStyle = lockedIndex >= 0
-      ? 'rgba(255, 203, 154, 0.78)'
-      : 'rgba(42, 166, 163, 0.48)';
-    ctx.lineWidth = 1.3;
+    ctx.lineWidth = 1.6;
+    ctx.strokeStyle = '#2b1a12';
     ctx.stroke();
 
+    ctx.restore();
+  }
+
+  /* ---------- hand hint: presses the ball, pulls back, lets go ---------- */
+  function handShape() {
+    /* pointing hand, fingertip at (0, 0) */
+    roundRectPath(-4.5, 0, 9, 26, 4.5); ctx.stroke(); ctx.fill();
+    roundRectPath(3, 13, 8, 17, 4); ctx.stroke(); ctx.fill();
+    roundRectPath(9.5, 15.5, 7.5, 16, 3.75); ctx.stroke(); ctx.fill();
+    roundRectPath(-13, 19, 12, 9, 4.5); ctx.stroke(); ctx.fill();
+    roundRectPath(-7, 19, 24, 21, 9); ctx.stroke(); ctx.fill();
+  }
+
+  function drawHandHint() {
+    if (hasShot || isDragging || gameState !== 'ready') return;
+
+    var still = reduceMotion();
+    var t = still ? 0 : (idleTime % 2.4) / 2.4;
+    var u = clamp((t - 0.2) / 0.45, 0, 1);
+    var pull = u * u * (3 - 2 * u); // eased 0 to 1
+    var alpha = still ? 0.8 : 0.85 * clamp(Math.min(t / 0.15, (1 - t) / 0.18), 0, 1);
+    var dist = Math.min(58, H - launchY - 52);
+    var hx = ball.x + 4;
+    var hy = ball.y + 6 + dist * pull;
+
+    ctx.save();
+    ctx.globalAlpha = alpha;
+
+    /* dotted track showing the pull direction */
+    ctx.fillStyle = 'rgba(209, 232, 226, 0.7)';
+    for (var d = ballR + 8; d < dist * pull + 6; d += 9) {
+      ctx.beginPath();
+      ctx.arc(ball.x, ball.y + d, 1.8, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    ctx.translate(hx, hy);
+    ctx.rotate(-0.32);
+    ctx.lineJoin = 'round';
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = 'rgba(26, 33, 31, 0.75)';
+    ctx.fillStyle = '#E4F1ED';
+    handShape();
     ctx.restore();
   }
 
@@ -1265,6 +1311,7 @@
       drawBasketball();
     }
 
+    drawHandHint();
     drawEffects();
     drawTargetTooltip();
   }
