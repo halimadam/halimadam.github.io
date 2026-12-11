@@ -248,17 +248,17 @@ window.SITE = {
       },
       {
         title: "Interview skills, tips and tricks",
-        speaker: "Founder of Hilt",
-        speakerRole: "an interview preparation company",
+        speaker: "Sinead English",
+        speakerRole: "Founder and CEO of Hilt",
         date: "✎ date",
         notes: [
-          "A talk on interview skills, with tips and tricks for performing well."
+          "A talk on interview skills, with tips and tricks, from the founder of Hilt."
         ],
         keyMessage: "✎ What were the key messages?",
         surprise: "✎ What surprised you?",
         challenged: "✎ What challenged your thinking?",
         career: "✎ How might this influence your career decisions?",
-        images: [ { src: "images/talk-hilt.webp", alt: "The founder of Hilt presenting to the class" } ],
+        images: [ { src: "images/talk-hilt.webp", alt: "Sinead English, founder of Hilt, presenting to the class" } ],
         slides: "",
         link: ""
       }
