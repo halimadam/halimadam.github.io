@@ -158,7 +158,7 @@ main, footer { position: relative; z-index: 1; }
   box-shadow: 0 0 0 1px rgba(255, 255, 255, .06), 0 0 90px rgba(255, 203, 154, .26);
   transition: transform .32s cubic-bezier(.2, .8, .2, 1), box-shadow .32s ease;
 }
-.moon-spin { position: absolute; inset: 0; width: 100%; height: 100%; will-change: transform; }
+.moon-spin { position: absolute; inset: 0; width: 100%; height: 100%; will-change: transform; transition: rotate .32s cubic-bezier(.2, .8, .2, 1); }
 .moon-shade {
   position: absolute; inset: 0; border-radius: 50%; pointer-events: none;
   background:
@@ -173,6 +173,8 @@ main, footer { position: relative; z-index: 1; }
   transform: scale(1.055);
   box-shadow: 0 0 0 1px rgba(255, 203, 154, .38), 0 0 120px rgba(255, 203, 154, .5), 0 0 42px rgba(42, 166, 163, .34);
 }
+/* tilt uses the separate rotate property so it stacks on the scroll spin that main.js writes to transform */
+.moon:hover .moon-spin, .moon:focus-visible .moon-spin { rotate: 12deg; }
 .moon:hover .moon-ball::after, .moon:focus-visible .moon-ball::after {
   border-color: rgba(255, 203, 154, .78);
 }
