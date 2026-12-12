@@ -25,8 +25,8 @@ window.SITE = {
   /* ---------- BASICS ---------- */
   first: "Halim",
   last: "Adam",
-  role: "[ISE] Student @ the University of Limerick",
-  lede: "First-year student who enjoys finding solutions, taking on a challenge, and eating good food.",
+  role: "[ISE] Student at the University of Limerick",
+  lede: "First-year software engineer who enjoys finding solutions, taking on a challenge, and eating good food.",
   photo: "images/pfp.webp",                         // e.g. "images/photo.jpg"  (leave "" to show the photo frame placeholder)
   photoAlt: "Portrait of Halim Adam",
   linkedin: "https://www.linkedin.com/in/halim-adam-swe",   // required by the assignment
