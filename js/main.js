@@ -49,6 +49,28 @@
   function chips(list, cls) {
     return has(list) ? h('ul', { class: 'chips ' + (cls || '') }, list.map(function (t) { return h('li', null, T(t)); })) : null;
   }
+  /* A row of chips that rolls past in an endless loop. The track holds two identical halves and slides by exactly
+     one half, so the seam never shows. Each half repeats the list until it is at least as wide as the row. */
+  function skillLoop(list) {
+    var real = chips(list);
+    var track = h('div', { class: 'marquee-track' }, real);
+    var box = h('div', { class: 'marquee' }, track);
+    var lastW = -1;
+    function copy() { var c = real.cloneNode(true); c.setAttribute('aria-hidden', 'true'); c.classList.add('copy'); return c; }
+    function fill() {
+      var one = real.getBoundingClientRect().width, room = box.clientWidth;
+      if (!one || !room) return;
+      var reps = Math.max(1, Math.ceil(room / one));
+      while (track.children.length > 1) track.removeChild(track.lastChild);
+      for (var i = 1; i < reps * 2; i++) track.appendChild(copy());
+      track.style.animationDuration = (one * reps / 40).toFixed(1) + 's';      /* 40 pixels a second */
+    }
+    function refill() { if (box.clientWidth !== lastW) { lastW = box.clientWidth; fill(); } }
+    requestAnimationFrame(refill);
+    addEventListener('resize', refill);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(fill);   /* chip widths change once the web font arrives */
+    return box;
+  }
   function links(list) {
     if (!has(list)) return null;
     return h('p', { class: 'links' }, list.filter(function (l) { return l && has(l.url); }).map(function (l) {
@@ -99,16 +121,37 @@
     if (all.length > 1) {
       box.classList.add('has-collage');
       box.appendChild(h('span', { class: 'more-badge', 'aria-hidden': 'true' }, all.length + ' photos'));
-      var timer;
-      var open = function () {
-        if (!window.matchMedia('(hover: hover)').matches) return;   /* touch screens use the gallery under the text */
-        clearTimeout(timer); timer = setTimeout(function () { showCollage(all); }, 110);
-      };
-      var close = function () { clearTimeout(timer); hideCollage(); };
-      box.addEventListener('mouseenter', open); box.addEventListener('mouseleave', close);
-      box.addEventListener('focusin', open); box.addEventListener('focusout', close);
+      hoverIntent(box, all);
     }
     return box;
+  }
+
+  /* The collage only opens on a deliberate hover. The wait starts when the mouse actually moves over the picture,
+     so a picture that merely scrolls underneath a resting cursor never opens, and any scroll or click cancels it. */
+  var HOVER_WAIT = 600;
+  function hoverIntent(box, all) {
+    var timer = 0, lastX = null, lastY = null;
+    function cancel() { clearTimeout(timer); timer = 0; hideCollage(); removeEventListener('scroll', cancel); }
+    function wait() {
+      clearTimeout(timer);
+      addEventListener('scroll', cancel, { passive: true });
+      timer = setTimeout(function () { showCollage(all); }, HOVER_WAIT);
+    }
+    box.addEventListener('pointerenter', function (e) { lastX = e.clientX; lastY = e.clientY; });
+    box.addEventListener('pointermove', function (e) {
+      if (e.pointerType === 'touch') return;                       /* touch screens use the gallery under the text */
+      var moved = e.clientX !== lastX || e.clientY !== lastY;
+      lastX = e.clientX; lastY = e.clientY;
+      if (moved && !timer) wait();
+    });
+    box.addEventListener('pointerleave', cancel);
+    box.addEventListener('click', cancel);
+    /* keyboard users: focusing the picture with Tab does the same thing */
+    box.addEventListener('focusin', function (e) {
+      if (!e.target.matches(':focus-visible') || !window.matchMedia('(hover: hover)').matches) return;
+      clearTimeout(timer); timer = setTimeout(function () { showCollage(all); }, HOVER_WAIT);
+    });
+    box.addEventListener('focusout', cancel);
   }
 
   /* Hover collage: every photo from an entry fanned out large over a darkened page. It never takes
@@ -219,7 +262,7 @@
       h('div', { class: 'feat' },
         h('div', { class: 'feat-text prose reveal' },
           (a.bio || []).map(function (p, i) { return P(p, i === 0 ? 'lead' : null); }),
-          has(a.keySkills) ? [h('h3', { class: 'mini' }, 'Key skills'), chips(a.keySkills)] : null,
+          has(a.keySkills) ? [h('h3', { class: 'mini' }, 'Key skills'), skillLoop(a.keySkills)] : null,
           has(a.careerInterests) ? [h('h3', { class: 'mini' }, 'Career interests'), h('ul', { class: 'plain' }, a.careerInterests.map(function (i) { return h('li', null, T(i)); }))] : null,
           has(C.cv) ? h('p', { style: 'margin-top:1.4em' }, h('a', { class: 'btn', href: C.cv, target: '_blank', rel: 'noopener' }, 'Download my CV')) : null
         ),
@@ -360,6 +403,14 @@
       })));
   }
 
+  /* On a computer the email button opens a new Gmail message already addressed to me. Phones and tablets keep a
+     mailto: link, which opens their mail app (the Gmail compose web address does not work well there). */
+  function emailButton(address) {
+    if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return h('a', { class: 'btn', href: 'mailto:' + address }, address);
+    return h('a', { class: 'btn', href: 'https://mail.google.com/mail/?view=cm&fs=1&to=' + encodeURIComponent(address), target: '_blank', rel: 'noopener',
+      title: 'Write to me in Gmail' }, address);
+  }
+
   function buildContact() {
     var K = C.contact; if (!K) return null;
     var emailOk = has(C.email) && !isPh(C.email);
@@ -370,7 +421,7 @@
         h('ul', { class: 'contact' },
           has(C.linkedin) ? h('li', null, h('a', { class: 'btn primary', href: C.linkedin, target: '_blank', rel: 'me noopener' }, 'LinkedIn')) : null,
           has(C.github) ? h('li', null, h('a', { class: 'btn', href: C.github, target: '_blank', rel: 'noopener' }, 'GitHub')) : null,
-          has(C.email) ? h('li', null, emailOk ? h('a', { class: 'btn', href: 'mailto:' + C.email }, C.email) : h('span', { class: 'ph' }, C.email)) : null))));
+          has(C.email) ? h('li', null, emailOk ? emailButton(C.email) : h('span', { class: 'ph' }, C.email)) : null))));
   }
 
   function buildFooter() {
@@ -589,7 +640,9 @@
      Scroll position drives everything, so scrolling back up puts the sword back in its sheath.
      0 to about half: the blade slides out of the saya.
      Second half: the sword swings upright, the saya slips away to the left, and the blade ends
-     embedded along the right edge. Units below are the sword's own drawing units. */
+     embedded along the right edge.
+     At the very bottom of the page it sheathes itself again under "Get in touch" (see the finale below).
+     Units below are the sword's own drawing units. */
   var swordEl = $('#kt-sword'), sayaEl = $('#kt-saya'), glintEl = $('#kt-glint'), docked = false, katanaTransitioning = false;
   function katanaFrame(y) {
     if (katanaTransitioning) return;
@@ -610,20 +663,153 @@
     sayaEl.style.visibility = b >= 1 ? 'hidden' : 'visible';
 
     var tipX = sx + 22 * s0 + a * 700 * s0;
-    swordEl.style.transform = 'translate3d(' + lerp(tipX, xD, b).toFixed(1) + 'px,' + lerp(sy, yD, b).toFixed(1) + 'px,0) rotate(' + (-90 * b).toFixed(2) + 'deg) scale(' + lerp(s0, sd, b).toFixed(4) + ')';
-    var glow = a * (1 - b);
+    var pose = { x: lerp(tipX, xD, b), y: lerp(sy, yD, b), a: -90 * b, sx: lerp(s0, sd, b), sy: lerp(s0, sd, b) };
+    finaleAim(y);
+    var fin = finalePose(pose);                                     /* null away from the bottom of the page */
+    if (fin) pose = fin;
+    swordEl.style.transform = 'translate3d(' + pose.x.toFixed(1) + 'px,' + pose.y.toFixed(1) + 'px,0) rotate(' + pose.a.toFixed(2) + 'deg) scale(' + pose.sx.toFixed(4) + ',' + pose.sy.toFixed(4) + ')';
+    var glow = fin ? Math.sin(Math.PI * F.p) * 0.8 : a * (1 - b);
     swordEl.style.filter = 'drop-shadow(0 4px 8px rgba(0,0,0,.45))' + (glow > 0.01 ? ' drop-shadow(0 0 ' + (glow * 12).toFixed(1) + 'px rgba(255,203,154,' + (glow * 0.6).toFixed(2) + '))' : '');
 
     /* once embedded, a gold glint slides down the blade as the page scrolls */
     var max = doc.documentElement.scrollHeight - vh;
     var prog = max > 0 ? clamp(y / max, 0, 1) : 0;
-    glintEl.setAttribute('opacity', b > 0.98 ? '1' : '0');
+    glintEl.setAttribute('opacity', b > 0.98 && !fin ? '1' : '0');
     glintEl.setAttribute('x', (600 * (1 - prog)).toFixed(1));
+    if (fin && F.p > 0.45 && F.p < 0.6) {                            /* one flash along the blade before it goes in */
+      glintEl.setAttribute('opacity', '1');
+      glintEl.setAttribute('x', (640 * (1 - (F.p - 0.45) / 0.15)).toFixed(1));
+    }
 
-    if (b > 0.995 && !docked) {
+    if (b > 0.995 && !docked && !fin) {
       docked = true;
       swordEl.classList.remove('thud'); void swordEl.getBoundingClientRect(); swordEl.classList.add('thud');
     } else if (b < 0.9 && docked) { docked = false; swordEl.classList.remove('thud'); }
+  }
+
+  /* ---------- the finale: the katana sheathes itself under "Get in touch" ----------
+     Reaching the bottom plays it on a clock (not tied to scroll): the sword pulls out of the right edge, spins
+     across to a second saya that has risen under the contact box, and slides in from the left, the opposite way
+     to the opening draw, finishing with a burst of sparks. F.p runs 0 to 1. Scrolling up runs it backwards,
+     faster, onto whatever pose the scroll position asks for, so the opening animation is untouched. */
+  var F = { p: 0, to: 0, raf: 0, last: 0, hit: -1, fx: null, fxRaf: 0 };
+  var finSaya = sayaEl.cloneNode(true);
+  finSaya.removeAttribute('id');
+  finSaya.removeChild(finSaya.querySelector('defs'));            /* it shares the original saya's gradients */
+  finSaya.setAttribute('class', 'kt-saya kt-saya-end');
+  finSaya.style.visibility = 'hidden';
+  sayaEl.parentNode.appendChild(finSaya);
+
+  function finaleAim(y) {
+    var left = doc.documentElement.scrollHeight - innerHeight - y;
+    var to = F.to;
+    if ($('#contact') && left < 60 && y > innerHeight) to = 1;
+    else if (left > 160) to = 0;
+    if (to === F.to) return;
+    F.to = to;
+    if (!to) { F.hit = -1; endSparks(); }
+    if (reduceMotion()) { F.p = to; return; }
+    if (!F.raf) { F.last = performance.now(); F.raf = requestAnimationFrame(finaleTick); }
+  }
+  function finaleTick(now) {
+    var dt = clamp((now - F.last) / 1000, 0, 0.05); F.last = now;
+    if (F.p < F.to) {
+      F.p = Math.min(1, F.p + dt / 2.5);
+      if (F.p === 1) { F.hit = performance.now(); burstSparks(); }
+    } else if (F.p > F.to) F.p = Math.max(0, F.p - dt / 0.9);
+    F.raf = 0;
+    katanaFrame(scrollY);
+    var recoiling = F.hit >= 0 && performance.now() - F.hit < 500;
+    if (!F.raf && (F.p !== F.to || recoiling)) F.raf = requestAnimationFrame(finaleTick);
+  }
+  /* Where the finale puts everything, in viewport coordinates: centred in the gap between the box and the footer. */
+  function finaleSpot() {
+    var box = $('#contact .cta').getBoundingClientRect(), foot = $('#footer').getBoundingClientRect();
+    var W = doc.documentElement.clientWidth, s = Math.min(0.5, W * 0.9 / 998);
+    var end = W / 2 + 499 * s;                                   /* right-hand end of the saya; hilt + saya span 998 units */
+    return { s: s, end: end, mouth: end - 712 * s, y: (box.bottom + foot.top) / 2 };
+  }
+  function finalePose(base) {
+    var p = F.p;
+    if (p <= 0) { finSaya.style.visibility = 'hidden'; return null; }
+    var spot = finaleSpot(), s = spot.s;
+    var recoil = 0;
+    if (F.hit >= 0) {
+      var t = (performance.now() - F.hit) / 1000;
+      if (t < 0.5) recoil = Math.sin(t * 34) * 7 * Math.exp(-t * 9);
+    }
+    var rise = eIO(clamp((p - 0.08) / 0.34, 0, 1));
+    finSaya.style.visibility = 'visible';
+    finSaya.style.opacity = rise.toFixed(3);
+    finSaya.style.transform = 'translate3d(' + (spot.end + recoil).toFixed(1) + 'px,' + (spot.y + (1 - rise) * 70).toFixed(1) + 'px,0) scale(' + (-s).toFixed(4) + ',' + s.toFixed(4) + ')';
+
+    var startTip = spot.mouth - 6, homeTip = spot.end - 22 * s;    /* blade about to enter, and fully home */
+    if (p >= 0.45) {                                                /* sliding in, mirrored: tip to the right, hilt to the left */
+      var tip;
+      if (p < 0.56) tip = startTip;                                            /* poised at the mouth */
+      else if (p < 0.88) tip = lerp(startTip, homeTip - 80 * s, eIO((p - 0.56) / 0.32));
+      else if (p < 0.95) tip = homeTip - 80 * s;                               /* a held breath */
+      else tip = lerp(homeTip - 80 * s, homeTip, Math.pow((p - 0.95) / 0.05, 2));   /* click */
+      return { x: tip + recoil, y: spot.y, a: -540, sx: s, sy: -s };           /* -540 = facing 180 after a full turn */
+    }
+    /* flight: move the middle of the sword along an arc while it spins about that middle and rolls over */
+    var k = p / 0.45, e = eIO(k), M = 488;
+    var r0 = base.a * Math.PI / 180;
+    var from = { x: base.x + Math.cos(r0) * M * base.sx, y: base.y + Math.sin(r0) * M * base.sx };
+    var to = { x: startTip - M * s, y: spot.y };
+    var ang = lerp(base.a, -540, e), sc = lerp(base.sx, s, e);
+    var roll = lerp(base.sy, -s, eIO(clamp((k - 0.55) / 0.45, 0, 1)));
+    var mx = lerp(from.x, to.x, e), my = lerp(from.y, to.y, e) - Math.sin(Math.PI * e) * innerHeight * 0.12;
+    var r = ang * Math.PI / 180;
+    return { x: mx - Math.cos(r) * M * sc, y: my - Math.sin(r) * M * sc, a: ang, sx: sc, sy: roll };
+  }
+  function endSparks() {
+    if (F.fxRaf) cancelAnimationFrame(F.fxRaf);
+    F.fxRaf = 0;
+    if (F.fx) { F.fx.remove(); F.fx = null; }
+  }
+  function burstSparks() {
+    endSparks();
+    if (reduceMotion()) return;
+    var dpr = Math.min(window.devicePixelRatio || 1, 2), W = innerWidth, H = innerHeight;
+    var cv = F.fx = h('canvas', { class: 'sheath-fx', 'aria-hidden': 'true' });
+    cv.width = W * dpr; cv.height = H * dpr; doc.body.appendChild(cv);
+    var c = cv.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0); c.lineCap = 'round';
+    var sparks = [];
+    for (var i = 0; i < 70; i++) {
+      var ang = Math.random() * Math.PI * 2, v = 90 + Math.random() * 420;
+      sparks.push({ x: 0, y: 0, vx: Math.cos(ang) * v * 0.75, vy: Math.sin(ang) * v - 60, life: 0.45 + Math.random() * 0.75,
+        col: Math.random() < 0.5 ? '255,230,201' : Math.random() < 0.6 ? '255,203,154' : '42,166,163' });
+    }
+    var t = 0, last = performance.now();
+    function frame(now) {
+      var dt = clamp((now - last) / 1000, 0, 0.05); last = now; t += dt;
+      var spot = finaleSpot(), ox = spot.mouth, oy = spot.y;
+      c.clearRect(0, 0, W, H);
+      var flash = Math.max(0, 1 - t / 0.45);
+      if (flash) {                                                 /* a four-point star and a ring at the mouth of the saya */
+        var wide = 30 + 110 * (1 - flash), tall = 16 + 46 * (1 - flash);
+        c.fillStyle = 'rgba(255,240,220,' + flash.toFixed(3) + ')';
+        c.shadowColor = '#FFCB9A'; c.shadowBlur = 22;
+        c.beginPath();
+        c.moveTo(ox - wide, oy); c.quadraticCurveTo(ox, oy, ox, oy - tall); c.quadraticCurveTo(ox, oy, ox + wide, oy);
+        c.quadraticCurveTo(ox, oy, ox, oy + tall); c.quadraticCurveTo(ox, oy, ox - wide, oy); c.fill();
+        c.strokeStyle = 'rgba(255,203,154,' + (flash * 0.8).toFixed(3) + ')'; c.lineWidth = 2;
+        c.beginPath(); c.arc(ox, oy, 8 + 90 * (1 - flash), 0, Math.PI * 2); c.stroke();
+      }
+      c.shadowBlur = 8;
+      sparks.forEach(function (p) {
+        if (t > p.life) return;
+        p.vx *= Math.exp(-dt * 3); p.vy = p.vy * Math.exp(-dt * 3) + 420 * dt;
+        p.x += p.vx * dt; p.y += p.vy * dt;
+        var fade = 1 - t / p.life, x = ox + p.x, y = oy + p.y;
+        c.strokeStyle = 'rgba(' + p.col + ',' + fade.toFixed(3) + ')'; c.shadowColor = 'rgb(' + p.col + ')';
+        c.lineWidth = 1 + 2 * fade;
+        c.beginPath(); c.moveTo(x, y); c.lineTo(x - p.vx * 0.035, y - p.vy * 0.035); c.stroke();
+      });
+      if (t < 1.25) F.fxRaf = requestAnimationFrame(frame); else endSparks();
+    }
+    F.fxRaf = requestAnimationFrame(frame);
   }
 
   /* ---------- chapters: pinned rail, progress, fade between sections ----------
@@ -857,6 +1043,7 @@
     if (katanaTransitioning) return;
     katanaTransitioning = true;
     if (katanaWrap) katanaWrap.classList.add('slashing');
+    finSaya.style.visibility = 'hidden';
 
     var W = innerWidth, vh = innerHeight, dpr = Math.min(window.devicePixelRatio || 1, 2);
     var y = scrollY, u = clamp(y / (vh * 0.95), 0, 1);

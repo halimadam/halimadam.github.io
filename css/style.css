@@ -119,6 +119,7 @@ a.icon-btn { text-decoration: none; }
 .katana svg { position: fixed; left: 0; top: 0; margin-top: -34px; overflow: visible; will-change: transform; transform-origin: 0 34px; }
 .kt-saya { filter: drop-shadow(0 6px 10px rgba(0, 0, 0, .45)); }
 .kt-sword { filter: drop-shadow(0 4px 8px rgba(0, 0, 0, .45)); }
+.sheath-fx { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 39; pointer-events: none; }
 .kt-sword.thud .kt-g { animation: sword-thud .9s cubic-bezier(.2, .7, .3, 1); }
 @keyframes sword-thud {
   0% { transform: rotate(0); } 14% { transform: rotate(2.6deg); } 32% { transform: rotate(-2deg); }
@@ -285,7 +286,7 @@ a.icon-btn { text-decoration: none; }
 .subsec-title { font-size: clamp(1.7rem, 3vw, 2.3rem); font-weight: 700; letter-spacing: -.005em; margin-bottom: 1em; padding-top: 1.1em; position: relative; outline: none; }
 .subsec-title::before { content: ""; position: absolute; left: 0; top: 0; width: 56px; height: 2px; border-radius: 2px; background: var(--tan); }
 /* "Get in touch": closes the page after section 7, centred over its box */
-.closing { position: relative; text-align: center; padding: clamp(80px, 14vh, 140px) 0 clamp(20px, 4vh, 40px); }
+.closing { position: relative; text-align: center; padding: clamp(80px, 14vh, 140px) 0 clamp(56px, 9vh, 90px); }   /* the space below is where the katana comes to rest */
 .closing::before { content: ""; position: absolute; left: var(--gut); right: var(--gut); top: 0; height: 1px; background: linear-gradient(90deg, transparent, var(--line) 18%, var(--line) 82%, transparent); }
 .closing h2 { display: inline-block; position: relative; font-size: clamp(2rem, 4.2vw, 3rem); font-weight: 700; letter-spacing: -.01em; padding-bottom: .35em; margin-bottom: 1em; outline: none; }
 .closing h2::after { content: ""; position: absolute; left: 10%; right: 10%; bottom: 0; height: 2px; border-radius: 2px; background: linear-gradient(90deg, rgba(217, 176, 140, 0), var(--tan), rgba(217, 176, 140, 0)); }
@@ -309,6 +310,24 @@ h3.sub { font-size: 1.3rem; margin: 2.6em 0 1em; }
 .chips { list-style: none; display: flex; flex-wrap: wrap; gap: 8px; }
 .chips li { font-size: .95rem; padding: 4px 14px; border: 1px solid var(--line); border-radius: 999px; background: rgba(52, 65, 60, .7); }
 .chips.tags li { color: var(--peach); border-color: rgba(255, 203, 154, .3); font-size: .88rem; }
+
+/* key skills: an endless rolling row with soft edges, paused while the pointer is on it */
+.marquee {
+  overflow: hidden; contain: inline-size; padding: 2px 0;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+}
+.marquee-track { display: flex; width: max-content; animation: marquee 20s linear infinite; }
+.marquee .chips { flex-wrap: nowrap; padding-right: 8px; }
+.marquee li { white-space: nowrap; }
+.marquee:hover .marquee-track { animation-play-state: paused; }
+@keyframes marquee { to { transform: translateX(-50%); } }
+/* no motion wanted: show the plain wrapped list instead */
+@media (prefers-reduced-motion: reduce), print {
+  .marquee { contain: none; -webkit-mask-image: none; mask-image: none; }
+  .marquee-track { width: auto; animation: none; }
+  .marquee .chips { flex-wrap: wrap; }
+  .marquee .copy { display: none; }
+}
 
 /* ---------- alternating feature rows: text on one side, photo / screenshot on the other ---------- */
 .feats { display: grid; gap: clamp(56px, 9vw, 110px); }
@@ -596,7 +615,7 @@ dialog p { text-align: center; margin: 8px 0 0; color: var(--muted); }
 @media print {
   :root { color-scheme: light; }
   body { background: #fff; color: #111; font-size: 11pt; }
-  #wind, .depth, .progress, .bar, .kunai, .katana, .hero-art, .skip, dialog, .collage, .more-badge, .media-ph, .feat-media:not(:has(img)) { display: none !important; }
+  #wind, .depth, .progress, .bar, .kunai, .katana, .sheath-fx, .hero-art, .skip, dialog, .collage, .more-badge, .media-ph, .feat-media:not(:has(img)) { display: none !important; }
   .hero { min-height: 0; }
   .hero-copy { padding: 0 0 20px; transform: none !important; opacity: 1 !important; }
   .photo { position: relative; left: 0; top: 0; transform: none !important; opacity: 1 !important; visibility: visible !important; box-shadow: none; margin: 0 0 12px; }
