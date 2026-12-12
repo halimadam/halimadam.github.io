@@ -1018,6 +1018,124 @@
     box.addEventListener('pointerleave', function () { box.classList.remove('glow'); });
   })();
 
+  /* ---------- scribble on my name ----------
+     With a mouse, the lettering is a canvas: the pointer turns into a pencil over it, and press-and-drag draws.
+     The name itself is never changed. Ink goes on a separate canvas laid over it, masked to the white of the
+     letters, and fades away a few seconds after the last stroke. The mask is rebuilt from the real letter
+     positions using the same blur and threshold as the bubble filter in index.html, so the two line up. */
+  (function () {
+    var hero = $('#top'), name = $('#name'); if (!hero || !name || !window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+    var ink = h('canvas', { class: 'name-ink', 'aria-hidden': 'true' }), c = ink.getContext('2d');
+    var PAD = 24, FADE_AFTER = 5000;
+    var hit = null, drawing = false, drew = false, last = null, at = null, fadeTimer = 0, wipeTimer = 0;
+    if (!c) return;
+    name.parentNode.appendChild(ink);
+
+    function canvas(w, ht) { var e = doc.createElement('canvas'); e.width = w; e.height = ht; return e; }
+    function blurLine(src, dst, start, step, n, r) {                /* one box blur along a row or column */
+      var sum = 0, i;
+      for (i = 0; i <= r && i < n; i++) sum += src[start + i * step];
+      for (i = 0; i < n; i++) {
+        dst[start + i * step] = sum / (2 * r + 1);
+        if (i + r + 1 < n) sum += src[start + (i + r + 1) * step];
+        if (i - r >= 0) sum -= src[start + (i - r) * step];
+      }
+    }
+    function build() {
+      var box = name.getBoundingClientRect(); if (!box.width) return false;
+      var cs = getComputedStyle(name), dpr = Math.min(window.devicePixelRatio || 1, 2);
+      var w = box.width + PAD * 2, ht = box.height + PAD * 2, W = Math.round(w * dpr), H = Math.round(ht * dpr);
+      var glyphs = canvas(W, H), g = glyphs.getContext('2d');
+      g.scale(dpr, dpr);
+      g.font = cs.fontWeight + ' ' + cs.fontSize + ' ' + cs.fontFamily;
+      var m = g.measureText('H'), range = doc.createRange();
+      $$('span', name).forEach(function (span) {
+        var text = span.firstChild;
+        for (var i = 0; i < text.length; i++) {
+          range.setStart(text, i); range.setEnd(text, i + 1);
+          var r = range.getBoundingClientRect();
+          var asc = m.fontBoundingBoxAscent, desc = m.fontBoundingBoxDescent;
+          g.fillText(text.data[i], r.left - box.left + PAD, r.top - box.top + PAD + (r.height - asc - desc) / 2 + asc);
+        }
+      });
+
+      /* soften and threshold, which is what puffs the letters up (matches the three #bubble filters) */
+      var size = innerWidth <= 700 ? [1.9, 2.1] : innerWidth <= 1100 ? [3.6, 3.6] : [5, 5];
+      var img = g.getImageData(0, 0, W, H), a = new Float32Array(W * H), b = new Float32Array(W * H), i, x, y;
+      for (i = 0; i < a.length; i++) a[i] = img.data[i * 4 + 3] / 255;
+      var br = Math.max(1, Math.round(size[0] * dpr));             /* three box blurs are close to a gaussian */
+      for (var pass = 0; pass < 3; pass++) {
+        for (y = 0; y < H; y++) blurLine(a, b, y * W, 1, W, br);
+        for (x = 0; x < W; x++) blurLine(b, a, x, W, H, br);
+      }
+      for (i = 0; i < a.length; i++) img.data[i * 4 + 3] = 255 * clamp(a[i] * 14 - 5, 0, 1);
+      var fill = canvas(W, H); fill.getContext('2d').putImageData(img, 0, 0);
+
+      /* the area that counts as "on the lettering" also includes the teal outline around the fill */
+      var wide = canvas(W, H), wg = wide.getContext('2d'), rad = size[1] * dpr;
+      wg.drawImage(fill, 0, 0);
+      for (i = 0; i < 12; i++) wg.drawImage(fill, Math.cos(i * Math.PI / 6) * rad, Math.sin(i * Math.PI / 6) * rad);
+      hit = { data: wg.getImageData(0, 0, W, H).data, w: W, h: H, dpr: dpr };
+
+      ink.width = W; ink.height = H;
+      ink.style.width = W / dpr + 'px'; ink.style.height = H / dpr + 'px';
+      ink.style.left = (name.offsetLeft - PAD) + 'px'; ink.style.top = (name.offsetTop - PAD) + 'px';
+      var url = 'url(' + fill.toDataURL() + ')';
+      ink.style.webkitMaskImage = url; ink.style.maskImage = url;
+      c.setTransform(dpr, 0, 0, dpr, 0, 0);
+      c.lineCap = c.lineJoin = 'round'; c.lineWidth = clamp(parseFloat(cs.fontSize) / 22, 4, 8);
+      c.strokeStyle = c.fillStyle = '#116466';
+      return true;
+    }
+    function point(p) { var r = ink.getBoundingClientRect(); return { x: p.x - r.left, y: p.y - r.top }; }
+    function onLetters(p) {
+      if (!hit && !build()) return false;
+      var q = point(p), x = Math.round(q.x * hit.dpr), y = Math.round(q.y * hit.dpr);
+      return x >= 0 && y >= 0 && x < hit.w && y < hit.h && hit.data[(y * hit.w + x) * 4 + 3] > 60;
+    }
+    function pencil(on) { hero.classList.toggle('penciling', on); }
+    function update(target) { pencil(drawing || (!!at && !!target && hero.contains(target) && onLetters(at))); }
+    function keep() { clearTimeout(fadeTimer); clearTimeout(wipeTimer); ink.classList.remove('fade'); }
+    function fadeLater() {
+      clearTimeout(fadeTimer);
+      fadeTimer = setTimeout(function () {
+        ink.classList.add('fade');
+        wipeTimer = setTimeout(wipe, 900);
+      }, FADE_AFTER);
+    }
+    function wipe() { c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, ink.width, ink.height); c.restore(); ink.classList.remove('fade'); }
+    function line(from, to) { c.beginPath(); c.moveTo(from.x, from.y); c.lineTo(to.x, to.y); c.stroke(); }
+
+    addEventListener('pointerdown', function (e) {
+      drew = false;
+      if (e.pointerType !== 'mouse' || e.button !== 0 || !hero.contains(e.target)) return;
+      at = { x: e.clientX, y: e.clientY };
+      if (!onLetters(at)) return;
+      e.preventDefault();                                           /* no text selection or image dragging */
+      drawing = drew = true; keep(); pencil(true);
+      last = point(at);
+      c.beginPath(); c.arc(last.x, last.y, c.lineWidth / 2, 0, Math.PI * 2); c.fill();
+    });
+    addEventListener('pointermove', function (e) {
+      if (e.pointerType !== 'mouse') return;
+      at = { x: e.clientX, y: e.clientY };
+      if (drawing) {
+        if (!(e.buttons & 1)) { stop(); update(e.target); return; }
+        var q = point(at); line(last, q); last = q;
+      } else update(e.target);
+    });
+    function stop() { if (!drawing) return; drawing = false; fadeLater(); }
+    addEventListener('pointerup', function (e) { stop(); update(e.target); });
+    addEventListener('pointercancel', stop);
+    addEventListener('blur', stop);
+    /* a stroke that starts over a link underneath must not also follow the link */
+    addEventListener('click', function (e) { if (drew && e.detail) { drew = false; e.preventDefault(); e.stopPropagation(); } }, true);
+    addEventListener('scroll', function () { if (at) update(doc.elementFromPoint(at.x, at.y)); }, { passive: true });
+    function stale() { stop(); keep(); wipe(); hit = null; pencil(false); }
+    addEventListener('resize', stale);
+    if (doc.fonts && doc.fonts.ready) doc.fonts.ready.then(stale);
+  })();
+
   /* ---------- start ---------- */
   var moonLink = $('.moon'), moonBall = $('.moon-ball'), katanaWrap = $('#katana');
   var slashOverlay = null, slashVeil = null, slashRaf = 0;
