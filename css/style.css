@@ -221,6 +221,10 @@ a.icon-btn { text-decoration: none; }
 .name span { display: block; }
 /* scribbling on the name (mouse only, see main.js): the ink layer never takes the pointer, so nothing underneath changes */
 .hero-copy > .name-ink { position: absolute; pointer-events: none; -webkit-mask-size: 100% 100%; mask-size: 100% 100%; opacity: .92; }
+.hero-copy > .name-hole {
+  position: absolute; width: .11em; height: .11em; translate: -50% -50%; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(circle, #0a2f30 0 14%, #116466 22%); box-shadow: 0 0 .025em .012em rgba(255, 255, 255, .65);
+}
 .hero-copy > .name-ink.fade { opacity: 0; transition: opacity .8s ease; }
 .hero.penciling, .hero.penciling * { cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cg stroke='%231a211f' stroke-width='1.5' stroke-linejoin='round'%3E%3Cpath d='M2 30l3-9 6 6z' fill='%23D1E8E2'/%3E%3Cpath d='M5 21L21 5l6 6-16 16z' fill='%23FFCB9A'/%3E%3Cpath d='M21 5l3-3q1-1 2 0l4 4q1 1 0 2l-3 3z' fill='%232aa6a3'/%3E%3C/g%3E%3Cpath d='M2 30l1.200-3.600 2.400 2.400z' fill='%231a211f'/%3E%3C/svg%3E") 2 30, crosshair !important; }
 /* over the lettering the letters win: the photo behind them does not step forward */
@@ -615,7 +619,7 @@ h3.sub { font-size: 1.3rem; margin: 2.6em 0 1em; }
 @media print {
   :root { color-scheme: light; }
   body { background: #fff; color: #111; font-size: 11pt; }
-  #wind, .depth, .progress, .bar, .kunai, .katana, .sheath-fx, .hero-art, .skip, .name-ink, .collage, .more-badge, .media-ph, .feat-media:not(:has(img)) { display: none !important; }
+  #wind, .depth, .progress, .bar, .kunai, .katana, .sheath-fx, .hero-art, .skip, .name-ink, .name-hole, .collage, .more-badge, .media-ph, .feat-media:not(:has(img)) { display: none !important; }
   .hero { min-height: 0; }
   .hero-copy { padding: 0 0 20px; transform: none !important; opacity: 1 !important; }
   .photo { position: relative; left: 0; top: 0; transform: none !important; opacity: 1 !important; visibility: visible !important; box-shadow: none; margin: 0 0 12px; }

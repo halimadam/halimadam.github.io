@@ -1136,6 +1136,34 @@
     if (doc.fonts && doc.fonts.ready) doc.fonts.ready.then(stale);
   })();
 
+  /* ---------- the hole in the capital A ----------
+     The bubble filter closes up the small triangle inside an A, so a dot matching the ones in the other letters is
+     laid over it. Its place comes from the Fredoka outline (in ems from the letter's origin and baseline), so it is
+     only shown once that font has loaded. It sits above the scribble layer, like a real hole would. */
+  (function () {
+    var name = $('#name'), span = name && $('.name-2', name);
+    if (!span || span.textContent.charAt(0) !== 'A' || !doc.fonts || !doc.fonts.load) return;
+    doc.fonts.load('700 100px Fredoka').then(function (faces) {
+      if (!faces.length) return;
+      var dot = h('i', { class: 'name-hole', 'aria-hidden': 'true' });
+      name.parentNode.appendChild(dot);
+      var g = doc.createElement('canvas').getContext('2d'), range = doc.createRange();
+      function place() {
+        var cs = getComputedStyle(name), em = parseFloat(cs.fontSize);
+        g.font = cs.fontWeight + ' ' + cs.fontSize + ' ' + cs.fontFamily;
+        var m = g.measureText('A'), asc = m.fontBoundingBoxAscent, desc = m.fontBoundingBoxDescent;
+        range.setStart(span.firstChild, 0); range.setEnd(span.firstChild, 1);
+        var r = range.getBoundingClientRect(), box = name.getBoundingClientRect();
+        var x = name.offsetLeft + r.left - box.left + 0.355 * em;
+        var y = name.offsetTop + r.top - box.top + (r.height - asc - desc) / 2 + asc - 0.325 * em;
+        dot.style.fontSize = em + 'px';
+        dot.style.left = x + 'px'; dot.style.top = y + 'px';
+      }
+      place();
+      addEventListener('resize', place);
+    });
+  })();
+
   /* ---------- start ---------- */
   var moonLink = $('.moon'), moonBall = $('.moon-ball'), katanaWrap = $('#katana');
   var slashOverlay = null, slashVeil = null, slashRaf = 0;
