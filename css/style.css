@@ -348,7 +348,7 @@ h3.sub { font-size: 1.3rem; margin: 2.6em 0 1em; }
 .feat.flip .feat-media { box-shadow: -16px 16px 0 -3px rgba(17, 100, 102, .5); }
 .feat-media.tall { aspect-ratio: 4 / 5; max-width: 420px; justify-self: center; width: 100%; }
 .feat-media .thumb, .feat-media .media-ph { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: inherit; }
-.feat-media .thumb { border: 0; padding: 0; overflow: hidden; background: none; cursor: zoom-in; }
+.feat-media .thumb { border: 0; overflow: hidden; }
 .feat-media .thumb img { width: 100%; height: 100%; object-fit: cover; aspect-ratio: auto; }
 .media-ph {
   display: grid; place-content: center; justify-items: center; gap: 10px; text-align: center; color: var(--tan); padding: 20px;
@@ -360,7 +360,6 @@ h3.sub { font-size: 1.3rem; margin: 2.6em 0 1em; }
   position: absolute; right: 12px; bottom: 12px; z-index: 2; pointer-events: none; padding: 3px 12px; border-radius: 999px;
   font: 600 .8rem/1.4 var(--f-head); color: #1a211f; background: var(--peach); box-shadow: 0 4px 14px rgba(0, 0, 0, .35);
 }
-.feat-media.has-collage .thumb { cursor: zoom-in; }
 @media (hover: hover) { .gallery.touch-only { display: none; } }
 
 /* hover collage: all of an entry's photos, enlarged over a darkened page */
@@ -503,17 +502,12 @@ h3.sub { font-size: 1.3rem; margin: 2.6em 0 1em; }
 .foot .fine { margin: 0; font-size: .9rem; }
 .foot-row { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
 
-/* ---------- gallery + lightbox ---------- */
+/* ---------- gallery ---------- */
 .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; margin-top: 1em; }
 .gallery figure { margin: 0; }
-.thumb { display: block; width: 100%; padding: 0; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; background: none; cursor: zoom-in; }
+.thumb { display: block; width: 100%; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
 .thumb img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
 .gallery figcaption { color: var(--muted); font-size: .85rem; margin-top: 4px; }
-dialog { max-width: min(92vw, 1000px); background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: 22px; padding: 16px; }
-dialog::backdrop { background: rgba(10, 14, 13, .86); }
-dialog img { max-height: 76vh; margin: 0 auto; border-radius: 12px; }
-dialog p { text-align: center; margin: 8px 0 0; color: var(--muted); }
-.lb-close { font: inherit; background: var(--peach); color: #1a211f; border: 0; border-radius: 12px; padding: 6px 16px; cursor: pointer; margin-bottom: 10px; font-weight: 600; }
 
 /* ---------- scroll-driven reveals ---------- */
 .js .slash { clip-path: inset(0 100% 0 0); }
@@ -615,7 +609,7 @@ dialog p { text-align: center; margin: 8px 0 0; color: var(--muted); }
 @media print {
   :root { color-scheme: light; }
   body { background: #fff; color: #111; font-size: 11pt; }
-  #wind, .depth, .progress, .bar, .kunai, .katana, .sheath-fx, .hero-art, .skip, dialog, .collage, .more-badge, .media-ph, .feat-media:not(:has(img)) { display: none !important; }
+  #wind, .depth, .progress, .bar, .kunai, .katana, .sheath-fx, .hero-art, .skip, .collage, .more-badge, .media-ph, .feat-media:not(:has(img)) { display: none !important; }
   .hero { min-height: 0; }
   .hero-copy { padding: 0 0 20px; transform: none !important; opacity: 1 !important; }
   .photo { position: relative; left: 0; top: 0; transform: none !important; opacity: 1 !important; visibility: visible !important; box-shadow: none; margin: 0 0 12px; }

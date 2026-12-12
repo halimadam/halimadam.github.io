@@ -87,20 +87,12 @@
     return h('div', { class: 'gallery' }, items.map(function (im) {
       var img = h('img', { src: im.src, alt: im.alt || im.caption || '', loading: 'lazy' });
       var fig = h('figure', null,
-        h('button', { type: 'button', class: 'thumb', 'aria-label': 'Enlarge picture' + (im.alt ? ': ' + im.alt : ''), onclick: function () { openLightbox(im); } }, img),
+        h('div', { class: 'thumb' }, img),
         has(im.caption) ? h('figcaption', null, im.caption) : null);
       img.addEventListener('error', function () { console.warn('[portfolio] Picture not found:', im.src); fig.remove(); });
       return fig;
     }));
   }
-  function openLightbox(im) {
-    var dlg = $('#lightbox');
-    $('img', dlg).src = im.src; $('img', dlg).alt = im.alt || '';
-    $('p', dlg).textContent = im.caption || '';
-    if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', '');
-  }
-  $('#lightbox').addEventListener('click', function (e) { if (e.target === this) this.close(); });
-
   /* The picture (or the placeholder frame) that sits opposite the text. The first picture in an
      entry's images list fills the frame; the rest go into a small gallery under the text. */
   var IMG_ICON = '<svg viewBox="0 0 24 24" width="36" height="36" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.8"/><path d="M4 18l5.5-5.5 4 4 2.5-2.5L20 18"/></svg>';
@@ -115,11 +107,14 @@
     if (im) {
       var img = h('img', { src: im.src, alt: im.alt || im.caption || '', loading: 'lazy' });
       img.addEventListener('error', function () { console.warn('[portfolio] Picture not found:', im.src); placeholder(); });
-      box.appendChild(h('button', { type: 'button', class: 'thumb', 'aria-label': 'Enlarge picture' + (im.alt ? ': ' + im.alt : ''), onclick: function () { openLightbox(im); } }, img));
+      box.appendChild(h('div', { class: 'thumb' }, img));
     } else placeholder();
     var all = normImgs(list);
     if (all.length > 1) {
       box.classList.add('has-collage');
+      box.setAttribute('tabindex', '0');                             /* so keyboard users can open the collage too */
+      box.setAttribute('role', 'group');
+      box.setAttribute('aria-label', all.length + ' photos');
       box.appendChild(h('span', { class: 'more-badge', 'aria-hidden': 'true' }, all.length + ' photos'));
       hoverIntent(box, all);
     }
@@ -127,7 +122,7 @@
   }
 
   /* The collage only opens on a deliberate hover. The wait starts when the mouse actually moves over the picture,
-     so a picture that merely scrolls underneath a resting cursor never opens, and any scroll or click cancels it. */
+     so a picture that merely scrolls underneath a resting cursor never opens, and any scroll cancels it. */
   var HOVER_WAIT = 600;
   function hoverIntent(box, all) {
     var timer = 0, lastX = null, lastY = null;
@@ -145,7 +140,6 @@
       if (moved && !timer) wait();
     });
     box.addEventListener('pointerleave', cancel);
-    box.addEventListener('click', cancel);
     /* keyboard users: focusing the picture with Tab does the same thing */
     box.addEventListener('focusin', function (e) {
       if (!e.target.matches(':focus-visible') || !window.matchMedia('(hover: hover)').matches) return;
