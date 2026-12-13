@@ -408,19 +408,16 @@
     reading: '<path d="M12 6c-2-1.500-5-2-9-1.500v14c4-.5 7 0 9 1.500 2-1.500 5-2 9-1.500v-14c-4-.5-7 0-9 1.500zM12 6v14"/>',
     anime: '<path d="M4 20l9-9M11 9l4 4M13 11l7-8 1 1-6 9M3 17l4 4"/>'
   };
-  /* Current Chess.com ratings, fetched when the page is opened. Nothing shows if Chess.com cannot be reached. */
+  /* Current Chess.com rapid rating, fetched when the page is opened. Nothing shows if Chess.com cannot be reached. */
   function chessRating(user) {
     var line = h('p', { class: 'elo', hidden: true });
     if (!window.fetch) return line;
     fetch('https://api.chess.com/pub/player/' + encodeURIComponent(user) + '/stats')
       .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
       .then(function (s) {
-        var found = [['Rapid', 'chess_rapid'], ['Blitz', 'chess_blitz'], ['Bullet', 'chess_bullet']].map(function (k) {
-          var last = s[k[1]] && s[k[1]].last;
-          return last && last.rating ? k[0] + ' ' + last.rating : null;
-        }).filter(Boolean);
-        if (!found.length) return;
-        line.textContent = 'Chess.com elo: ' + found.join(' · ');
+        var last = s.chess_rapid && s.chess_rapid.last;
+        if (!last || !last.rating) return;
+        line.textContent = 'Chess.com elo: Rapid ' + last.rating;
         line.hidden = false;
       })
       .catch(function () { console.warn('[portfolio] Chess.com rating unavailable'); });

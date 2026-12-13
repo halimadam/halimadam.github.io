@@ -159,7 +159,7 @@ window.SITE = {
         speaker: "Eoin O'Brien",
         speakerRole: "Founder of Tracworx and Stokka, ISE advisory board member",
         date: "18 Nov 2026",
-        message: "Eoin O'Brien founded Tracworx with two others in his final year, and it doubled as his final year project. They provided software and tracking hardware, originally to help University Hospital Limerick with patient tracking. They received a lot of funding via Verizon, VCs, etc, and Eoin later joined founded Stokka, his second business. Later, he joined the ISE advisory board and became a lecturer.",
+        message: "Eoin O'Brien founded Tracworx with two others in his final year, and it doubled as his final year project. They provided software and tracking hardware, originally to help University Hospital Limerick with patient tracking. They received a lot of funding via Verizon, VCs, etc, and Eoin later founded Stokka, his second business. Later, he joined the ISE advisory board and became a lecturer.",
         reflection: "This talk was extremely motivating for me. To learn about someone who founded a company during their final year in University - and succeeded in both - truly stood to me. I was even more surprised to learn that he founded another company and became a university lecturer, both at the same time. This is an inspiration for me to found my own startup one day.",
         images: [
           { src: "images/talk-eoin-obrien.webp", alt: "Eoin O'Brien presenting Problems, Pivots, Profits to the class" }
