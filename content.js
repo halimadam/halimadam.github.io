@@ -279,7 +279,7 @@ window.SITE = {
         situation: "Built and deployed an Astro blog with an automated GitHub Actions pipeline and AWS infrastructure as code.",
         learning: "I learned how to deploy static sites and SSR sites using AWS S3 Buckets and CloudFormation, as well as unit testing.",
         application: "I used my knowledge of static sites and unit testing to deploy this portfolio website.",
-        next: "Improve my DevOps skills by learning DevSecOps, and practicing more unit tests and IaC.",
+        next: "Improve my DevOps skills by learning DevSecOps, and practising more unit tests and IaC.",
         images: []
       },
       {
