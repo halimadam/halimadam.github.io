@@ -19,7 +19,7 @@
     about: 'ISE student at UL: background, skills, education & experience',
     learn: 'Strengths, guiding values, evidence & life away from the keyboard',
     talks: 'Notes & reflections from guest speakers and industry talks',
-    industry: 'Career Connect, the Tines hackathon & employer networking',
+    industry: 'The Tines hackathon, the Whopathon & employer networking',
     beyond: 'Volunteering, societies & community activity',
     year: 'First-year growth, projects & learning activities',
     next: '12-month goals & curated reading and learning resources'

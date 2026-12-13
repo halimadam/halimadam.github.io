@@ -40,9 +40,9 @@ window.SITE = {
     title: "About me",
     image: { src: "images/about.png", alt: "Halim Adam shaking hands with Principal Liam O'Mahoney at his graduation ceremony in Mungret Community College." },
     bio: [
-      "I'm a first-year Immersive Software Engineering student at the University of Limerick with a strong maths foundation (577 Leaving Cert points, H1 in Applied Maths), building in Java and C.",
-      "I'm analytical, disciplined and competitive. I placed in two regional IMTA maths quizzes, scored 93% in a modelling project, and I'm now building a robot for a Robocode competition. I'm a reliable team member who takes ownership of the work.",
-      "I want to make an impact wherever I work, and find solutions that actually improve peoples lives."
+      "I'm a first-year Immersive Software Engineering student at the University of Limerick who is always happy to learn new things, and currently building in Java and C.",
+      "I'm a very competitive and disciplined student, placed in two regional IMTA maths quizzes, scored 93% in a modelling project, and I'm now learning new languages and software. I'm a reliable team member who takes ownership of my work.",
+      "I want to make an impact wherever I work, and find solutions that actually improve people's lives."
     ],
     keySkills: ["Java", "Python", "C", "Git and GitHub", "GitHub Actions", "AWS CDK", "Astro"],
     careerInterests: [
@@ -57,23 +57,20 @@ window.SITE = {
     greeting: "Hey, I'm Halim.",
     intro: "As someone who hadn't held much interest in software until starting at ISE, I'm aiming to grow as much as possible, and learn everything I can about software and programming. Coming from a family of doctors and nurses, I have decided to take a different path in life and pursue something I find to be a challenge. I have always had a variety of interests as I grew up, from learning different languages (not programming ones!) to playing all kinds of sport, so becoming a software engineer is just a new chapter in my life.",
     strengths: [
-      { name: "Analytical", note: "Snooker modelling project - Applied Mathemetics" },
+      { name: "Analytical", note: "Snooker modelling project - Applied Mathematics" },
       { name: "Disciplined", note: "Consistent home workouts and calorie tracking" },
       { name: "Takes ownership", note: "Tines hackathon - homepage for VolunteerHub" }
     ],
     /* One short paragraph per value. */
     values: [
-      {
-        name: "Honesty",
-        text: "Being honest is what makes us human and allows us to connect with others. I like to be clear on what I can do, and share my ideas on what we can do better. I gave honest feedback to my teammates on a Computer Organisation group project."
-      },
-      { name: "Consistency", text: "✎ A short paragraph on why this value matters to you and where it shows." },
-      { name: "Curiousity", text: "✎ A short paragraph on why this value matters to you and where it shows." }
+      { name: "Honesty", text: "I believe that being honest is what makes us human and allows us to connect with each other. That's why I like to work on teams where people are open about their own mistakes, and are not afraid to offer advice to others. When working on group projects, I offer my honest advice, and take criticism with respect." },
+      { name: "Consistency", text: "\"Success isn't always about greatness. It's about consistency. Consistent hard work leads to success. Greatness will come.\" - Dwayne Johnson. Without consistency, I may not have the raw talent to do something great in the software world, but with it, anyone can create amazing projects." },
+      { name: "Curiosity", text: "Had I not been curious enough, I would not have found myself studying ISE here in UL. With no strong background in software, curiosity is what drives me to learn more about programming and keep pushing towards my goals." }
     ],
     /* Evidence from your CV that could back up the values above. Edit or delete. */
     evidence: [
       { title: "IMTA regional maths quizzes", text: "Placed 2nd (Junior Cert) and 3rd (Leaving Cert) as part of a school team, and won trophies and badges. It taught me teamwork under time pressure." },
-      { title: "Hardware Analysis Tool", text: "A team Java project where I built the memory hierarchy explorer. ✎ What did you learn about working in a team?" }
+      { title: "Hardware Analysis Tool", text: "A team Java project where I built the memory hierarchy explorer. I learned that working in a team requires honesty (and a lot of effort)." }
     ]
   },
 
@@ -85,7 +82,7 @@ window.SITE = {
       { group: "Tools and cloud", items: ["Git and GitHub", "GitHub Actions", "AWS CDK"] },
       { group: "Web and testing", items: ["Astro", "Vitest"] },
       { group: "Maths", items: ["Applied maths", "Mathematical modelling"] },
-      { group: "Spoken languages", items: ["English", "French"] }
+      { group: "Spoken languages", items: ["English", "French", "Arabic"] }
     ],
     education: [
       { title: "BSc/MSc Immersive Software Engineering", where: "University of Limerick", when: "Sep 2026 to present", note: "" },
@@ -151,62 +148,35 @@ window.SITE = {
   },
 
   /* ---------- WHAT I LEARNED FROM OTHERS (talks and speakers) ----------
-     The assignment asks for at least four. Each has your rough notes plus
-     reflection prompts. Fill in the reflection boxes in your own words. */
+     The assignment asks for at least four. Each has the key
+     messages and your reflection. */
   talks: {
     title: "What I learned from others",
     intro: "",
     items: [
       {
-        title: "Career talk: from final-year project to funded startups",
+        title: "Eoin O'Brien's Career",
         speaker: "Eoin O'Brien",
         speakerRole: "Founder of Tracworx and Stokka, ISE advisory board member",
         date: "18 Nov 2026",
-        notes: [
-          "Founded Tracworx with two others in his final year, and it doubled as his final year project.",
-          "They provided software and tracking hardware, originally to help University Hospital Limerick with patient tracking.",
-          "When Covid hit they pivoted: the same technology became distance-tracking software in wearable hardware. They received a lot of funding (Verizon, VC and others).",
-          "Was later asked to join the ISE advisory board, and founded Stokka, a profitable ERP for inventory tracking and management that also received sizable funding.",
-          "Advice on finding connections, capital funding, and being ambitious."
-        ],
-        discussion: "✎ Your own discussion of the talk: what stood out, what surprised or challenged you, and how it may shape your career.",
-        images: [ { src: "images/talk-eoin-obrien.webp", alt: "Eoin O'Brien presenting Problems, Pivots, Profits to the class" } ],
-        slides: "",                  // e.g. "files/eoin-slides.pdf"
-        link: ""                     // e.g. a LinkedIn post or the speaker's website
-      },
-      {
-        title: "ISE residency talk",
-        speaker: "Third-year ISE students",
-        speakerRole: "",
-        date: "✎ date",
-        notes: [
-          "Advice from the third years on residency.",
-          "Pfizer internship: a long application process.",
-          "Provizio (radar).",
-          "They have worked at different companies, and not all of them the same type.",
-          "Talk to people to get promoted, and learn to work through both the work and the socialising."
-        ],
-        discussion: "✎ Your own discussion of the talk: what stood out, what surprised or challenged you, and how it may shape your career.",
+        message: "Eoin O'Brien founded Tracworx with two others in his final year, and it doubled as his final year project. They provided software and tracking hardware, originally to help University Hospital Limerick with patient tracking. They received a lot of funding via Verizon, VCs, etc, and Eoin later joined founded Stokka, his second business. Later, he joined the ISE advisory board and became a lecturer.",
+        reflection: "This talk was extremely motivating for me. To learn about someone who founded a company during their final year in University - and succeeded in both - truly stood to me. I was even more surprised to learn that he founded another company and became a university lecturer, both at the same time. This is an inspiration for me to found my own startup one day.",
         images: [
-          { src: "images/talk-residency-1.webp", alt: "Two third-year ISE students presenting The ISE Journey" },
-          { src: "images/talk-residency-2.webp", alt: "The ISE Journey residency talk, seen from the back of the room" }
+          { src: "images/talk-eoin-obrien.webp", alt: "Eoin O'Brien presenting Problems, Pivots, Profits to the class" }
         ],
         slides: "",
         link: ""
       },
       {
-        title: "Research talk",
-        speaker: "✎ speaker name",
-        speakerRole: "",
-        date: "✎ date",
-        notes: [
-          "The speaker did arts in college, then computer science, then sustainability.",
-          "They travelled around the world on Erasmus."
-        ],
-        discussion: "✎ Your own discussion of the talk: what stood out, what surprised or challenged you, and how it may shape your career.",
+        title: "ISE residency talk",
+        speaker: "Óran Fleming & Ciaran Lynch",
+        speakerRole: "Third-year ISE students",
+        date: "Wed 18 Nov 2026",
+        message: "Óran Fleming & Ciaran Lynch gave us important advice on how we can succeed in our residencies, and even our future careers. They have worked at different companies, and not all of them the same type. They recommended that we talk to people in order to get promoted, and learn to work through both the work and the socialising aspects.",
+        reflection: "The advice we received was very important and I found it interesting that they did not heavily consider money or how the job title would look on a CV, but rather they focused on what valuable experience it would bring to them and how it would help them develop.",
         images: [
-          { src: "images/talk-shannonside-1.webp", alt: "Shannonside Capital talk: Sustainable competitive advantage, a Zoopla case study" },
-          { src: "images/talk-shannonside-2.webp", alt: "Shannonside Capital group discussion slide on the restaurant business" }
+          { src: "images/talk-residency-1.webp", alt: "Two third-year ISE students presenting The ISE Journey" },
+          { src: "images/talk-residency-2.webp", alt: "The ISE Journey residency talk, seen from the back of the room" }
         ],
         slides: "",
         link: ""
@@ -216,25 +186,24 @@ window.SITE = {
         speaker: "Dr George Dierberger",
         speakerRole: "",
         date: "18 Nov 2026",
-        notes: [
-          "Surround yourself with people who will support you, not people who will drag you down.",
-          "Ask: is it real, can you win, is it worth it?"
+        message: "George Dierberger talked about his time at 3M and his involvement with the Greptile Grip golf glove. Despite the amount of work that went into making it an amazing product, and the massive interest that golfers had in it, it was banned under professional golf regulations.",
+        reflection: "This talk made me realise that no matter how hard you try, you can never control every outcome, and will have to deal with things not going your way. I experienced something similar when working on a group project, and also had to deal with unexpected setbacks. I found this to be a truly eye-opening talk.",
+        images: [
+          { src: "images/talk-george-dierberger.webp", alt: "Dr George Dierberger speaking in front of his title slide" }
         ],
-        discussion: "✎ Your own discussion of the talk: what stood out, what surprised or challenged you, and how it may shape your career.",
-        images: [ { src: "images/talk-george-dierberger.webp", alt: "Dr George Dierberger speaking in front of his title slide" } ],
         slides: "",
         link: ""
       },
       {
-        title: "Interview skills, tips and tricks",
+        title: "Interview Skills from Hilt",
         speaker: "Sinead English",
         speakerRole: "Founder and CEO of Hilt",
-        date: "✎ date",
-        notes: [
-          "A talk on interview skills, with tips and tricks, from the founder of Hilt."
+        date: "30 Nov 2026",
+        message: "We were advised to always use the STARR method when answering questions during an interview: a way to answer by breaking your story into Situation, Task, Action, Result, and Reflection. We were also given priceless tips and tricks on how to excel during our interviews.",
+        reflection: "Sinead English offered us amazing advice and I noticed that there was nothing special about doing well in an interview; it was all about being prepared and knowing in what way you are going to respond to questions, and what questions they may even ask.",
+        images: [
+          { src: "images/talk-hilt.webp", alt: "Sinead English, founder of Hilt, presenting to the class" }
         ],
-        discussion: "✎ Your own discussion of the talk: what stood out, what surprised or challenged you, and how it may shape your career.",
-        images: [ { src: "images/talk-hilt.webp", alt: "Sinead English, founder of Hilt, presenting to the class" } ],
         slides: "",
         link: ""
       }
@@ -244,34 +213,35 @@ window.SITE = {
   /* ---------- ENGAGING WITH INDUSTRY (Career Connect, networking, employers) ---------- */
   industry: {
     title: "Engaging with industry",
-    intro: "✎ Which events or activities are you reflecting on (e.g. Career Connect, a hackathon, an employer visit)?",
+    intro: "",
     items: [
-      {
-        title: "Career Connect",
-        date: "✎ date",
-        expectations: "✎ What did you expect before the event?",
-        learned: "✎ What did you learn about employers and residency opportunities?",
-        stoodOut: "✎ Which conversations or interactions stood out?",
-        actions: "✎ What will you do as a result?",
-        images: [],
-        link: ""
-      },
       {
         title: "Tines x ISE Hackathon",
         role: "Team member, built the homepage for VolunteerHub",
         date: "2 Dec 2026",
-        contribution: "✎ What did you contribute?",
-        impact: "✎ What was the impact on others?",
-        growth: "✎ What was the impact on your own development?",
+        reflection: [
+          "This was an amazing event delivered by Eoghan O'Mahony and Conor Callanan, both software engineers at Tines and alumni of ISE. It began with slideshow on how Tines grew from a startup to a successful Unicorn, and later we began developing our websites after being given 3 different options to bring solutions for. We worked in group of 5 and came up with VolunteerHub, a website that brings together volunteers and charities, allowing charities and organisers to post events and roles for volunteers to apply for, bridging the gap between organising and volunteering. We used Tines 3B, their powerful workflow environment that lets you use multiple agents in your workflow.",
+          "This hackathon taught me to work more effectively in a team and also showed that despite moving on from ISE, it's important to come back and connect with the people who helped you grow and develop."
+        ],
         skills: [],                  // e.g. ["Teamwork", "Leadership"]
+        shape: "4 / 3",              // shape of the main picture (width / height)
         images: [
+          { src: "images/tines-cinematic.webp", alt: "A dimly lit, cinematic shot of the Tines talk slide, From two founders to a unicorn" },
           { src: "images/tines-1.webp", alt: "The team presenting their VolunteerHub homepage to the room" },
           { src: "images/tines-2.webp", alt: "Teammates gathered together while planning" },
           { src: "images/tines-3.webp", alt: "Four teammates around a laptop and a whiteboard" },
           { src: "images/tines-4.webp", alt: "The team presenting the project while others watch" },
-          { src: "images/tines-5.webp", alt: "Wide shot of the hackathon room" },
-          { src: "images/tines-6.webp", alt: "A Tines talk slide, From two founders to a unicorn" }
+          { src: "images/tines-5.webp", alt: "Wide shot of the hackathon room" }
         ],
+        link: ""
+      },
+      {
+        title: "Whopathon",
+        role: "John Hill, founder of Whop",
+        date: "3 Nov 2026",
+        reflection: "John Hill's Whopathon was a great experience that showed us how far AI has come in the world of business. Whop is a platform that allows people to create businesses and sell directly to consumers online, with the aid of AI. After a very short time, we were all able to create our own websites with products ready to sell, and presented our ideas to each other for feedback. I found that creating a business was something very accessible in today's world when using tools like Whop.",
+        shape: "1280 / 486",
+        images: [ { src: "images/whopathon.webp", alt: "The class waving at the Whopathon, with a Whop hoodie held up in front of the camera" } ],
         link: ""
       }
     ]
@@ -283,15 +253,17 @@ window.SITE = {
     intro: "",
     items: [
       {
-        title: "✎ Volunteering, society, mentoring or community activity",
-        role: "✎ your role",
-        date: "✎ date",
-        contribution: "✎ What did you contribute?",
-        impact: "✎ What was the impact on others?",
-        growth: "✎ What was the impact on your own development?",
-        skills: [],
-        images: [],
-        link: ""
+        title: "Islamic Relief Volunteer",
+        role: "Fundraising Volunteer",
+        text: "I worked with Islamic Relief Ireland to help raise funds for orphans growing up in war-torn countries. We hosted a dinner where a lecture was delivered on the importance of taking care of orphans who have no one to care for them, and raised thousands of euros.",
+        logo: true,                  // show the picture whole, on white
+        images: [ { src: "images/islamic-relief-logo.png", alt: "Islamic Relief logo" } ]
+      },
+      {
+        title: "Brazilian Jiu Jitsu Club @ UL",
+        text: "I love learning martial arts and have been trying to learn BJJ with the club at UL.",
+        logo: true,
+        images: [ { src: "images/ul%20bjj.jpeg", alt: "University of Limerick Brazilian Jiu Jitsu club logo" } ]
       }
     ]
   },
@@ -299,23 +271,23 @@ window.SITE = {
   /* ---------- HOW I DEVELOPED THIS YEAR ---------- */
   year: {
     title: "How I developed this year",
-    intro: "✎ A short overview of how you have grown this year.",
+    intro: "",
     /* Each activity follows Situation, Learning, Application, Next step. */
     items: [
       {
         title: "Blog with a CI/CD pipeline (DevOps)",
         situation: "Built and deployed an Astro blog with an automated GitHub Actions pipeline and AWS infrastructure as code.",
-        learning: "✎ What did you learn?",
-        application: "✎ How have you applied, or how will you apply, it?",
-        next: "✎ What development remains?",
+        learning: "I learned how to deploy static sites and SSR sites using AWS S3 Buckets and CloudFormation, as well as unit testing.",
+        application: "I used my knowledge of static sites and unit testing to deploy this portfolio website.",
+        next: "Improve my DevOps skills by learning DevSecOps, and practicing more unit tests and IaC.",
         images: []
       },
       {
         title: "Hardware Analysis Tool (Computer Organisation)",
         situation: "Worked in a team to build a Java tool that reports on a Linux machine's hardware, and built the memory hierarchy explorer.",
-        learning: "✎ What did you learn?",
-        application: "✎ How have you applied, or how will you apply, it?",
-        next: "✎ What development remains?",
+        learning: "I learned how different Java class files can interact with each other, and the importance of encapsulation in Java.",
+        application: "When I write a Java program in the future, I will make sure to separate related methods in their own classes.",
+        next: "Continue refining my Java skills and coding logic by writing challenging programs and learning more about the Java Standard Library.",
         images: []
       }
 
@@ -328,17 +300,24 @@ window.SITE = {
     intro: "✎ How has your professional identity changed this year, and what impression do you want employers to have of you?",
     /* 3 to 5 goals for the next 12 months. */
     goals: [
-      { goal: "✎ Goal 1", why: "✎ Why it matters", actions: "✎ What you will do", target: "✎ target date" },
-      { goal: "✎ Goal 2", why: "✎ Why it matters", actions: "✎ What you will do", target: "✎ target date" },
-      { goal: "✎ Goal 3", why: "✎ Why it matters", actions: "✎ What you will do", target: "✎ target date" }
+      { goal: "Attend a hackathon", why: "To improve my teamwork skills and my problem solving ability, as well as get better at working under time pressure.", actions: "Find and attend a hackathon outside of University and meet new people that I can connect with.", target: "May 2027" },
+      { goal: "Build a working compiler", why: "This will help me develop my programming skills and tie together my knowledge of computer organisation as well as how languages operate.", actions: "I will build a working compiler that turns a simple math-and-variables language into stack-machine bytecode, then runs it.", target: "Feb 2027" },
+      { goal: "Read at least half of the books below", why: "Gaining knowledge is a core aspect of becoming a software engineer, and reading is one my favourite hobbies to do anyways!", actions: "Read and reflect on some of the books below, and consider how they can help me grow as a professional.", target: "Dec 2027" }
     ],
-    /* 5 to 10 resources (books, podcasts, blogs, newsletters, learning platforms). */
+    /* 5 to 10 resources. isbn fetches the cover picture from Open Library; or set cover: "images/x.jpg". */
     reading: [
-      { title: "✎ Resource 1", by: "✎ author or host", type: "Book", note: "✎ One line on why it helps.", url: "" },
-      { title: "✎ Resource 2", by: "", type: "Podcast", note: "✎ One line.", url: "" },
-      { title: "✎ Resource 3", by: "", type: "Blog", note: "✎ One line.", url: "" },
-      { title: "✎ Resource 4", by: "", type: "Newsletter", note: "✎ One line.", url: "" },
-      { title: "✎ Resource 5", by: "", type: "Learning platform", note: "✎ One line.", url: "" }
+      { title: "The Pragmatic Programmer", by: "David Thomas and Andrew Hunt", isbn: "9780135957059",
+        note: "Practical habits for writing flexible, maintainable code and taking responsibility for your craft." },
+      { title: "Clean Code", by: "Robert C. Martin", isbn: "9780132350884",
+        note: "How to name, structure and refactor code so other people can read it and change it safely." },
+      { title: "Code", by: "Charles Petzold", isbn: "9780137909100",
+        note: "Builds a computer up from simple switches and signals to show how hardware and software meet." },
+      { title: "Crafting Interpreters", by: "Robert Nystrom", isbn: "9780990582939",
+        note: "A hands-on guide to building a programming language, from scanning text to running bytecode." },
+      { title: "Atomic Habits", by: "James Clear", isbn: "9780735211292",
+        note: "How small, repeated changes to your routine add up, and how to make good habits stick." },
+      { title: "Deep Work", by: "Cal Newport", isbn: "9781455586691",
+        note: "The case for long stretches of focus without distraction, with ways to make room for them." }
     ]
   },
 
@@ -347,12 +326,18 @@ window.SITE = {
     title: "Away from the keyboard",
     intro: "",
     items: [
-      { name: "Basketball", note: "", images: [] },
-      { name: "Table tennis", note: "", images: [] },
-      { name: "Pool", note: "", images: [] },
-      { name: "Reading", note: "", images: [] },
-      { name: "Anime and manga", note: "", images: [] },
-      { name: "Chess", note: "", images: [] }
+      { name: "Chess", icon: "chess", chessUser: "halimadam",
+        note: "I like to play the Ponziani opening as white, and the Caro-Kann as black - but I'm still just a beginner!" },
+      { name: "Basketball", icon: "basketball", url: "/play",
+        note: "I like to play basketball each week, and I'm slowly improving (I think)." },
+      { name: "Pool", icon: "pool",
+        note: "Better than all my friends on a good day." },
+      { name: "Table tennis", icon: "tableTennis",
+        note: "A sport I enjoyed while growing up, though my skill never grew with me." },
+      { name: "Reading", icon: "reading",
+        note: "Still keeps me up at night to this day. Thank you, Rick Riordan." },
+      { name: "Anime and manga", icon: "anime",
+        note: "Massive fan of Attack on Titan and Vinland Saga." }
     ]
   },
 

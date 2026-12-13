@@ -404,6 +404,12 @@ h3.sub { font-size: 1.3rem; margin: 2.6em 0 1em; }
 .talk-side .feat-media { margin-top: 1.4em; aspect-ratio: 4 / 3; }
 .talk-body { display: grid; gap: 18px; }
 
+.panel h4 { font-size: .98rem; margin-bottom: .5em; color: var(--tan); }
+.notes p:last-child, .panel p:last-child { margin-bottom: 0; }
+.feat-media.logo { aspect-ratio: 1; max-width: 340px; justify-self: center; width: 100%; }
+.feat-media.logo:has(.thumb) { background: #fff; }
+.feat-media.logo .thumb img { object-fit: contain; padding: 24px; }
+
 /* ---------- panels, open blocks and numbered statements ---------- */
 .panel { padding: 24px 28px; border: 1px solid var(--line); border-radius: var(--r); background: linear-gradient(160deg, var(--panel-2), var(--panel)); }
 .panel h3 { font-size: 1.25rem; margin-bottom: .35em; }
@@ -476,14 +482,35 @@ h3.sub { font-size: 1.3rem; margin: 2.6em 0 1em; }
 .reading .by { font-family: var(--f-body); font-weight: 400; color: var(--muted); }
 .reading p:last-child { margin: .5em 0 0; color: var(--muted); }
 
-/* ---------- hobbies: a loose mosaic ---------- */
-.tiles { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 16px; }
-.tile { grid-column: span 2; padding: 26px 24px; border: 1px solid var(--line); border-radius: 26px; background: linear-gradient(160deg, var(--panel-2), var(--panel)); min-height: 120px; transition: transform .25s, border-color .25s; }
-.tile:nth-child(1), .tile:nth-child(6) { grid-column: span 3; min-height: 150px; }
-.tile:nth-child(3n+2) { background: linear-gradient(160deg, rgba(17, 100, 102, .55), rgba(17, 100, 102, .22)); border-color: rgba(42, 166, 163, .35); }
-.tile:hover { transform: translateY(-3px); border-color: var(--tan); }
+/* ---------- hobbies: tiles that fill with colour from the bottom on hover ---------- */
+.tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.tile {
+  position: relative; overflow: hidden; isolation: isolate; display: block; padding: 24px; min-height: 170px; color: var(--text); text-decoration: none;
+  border: 1px solid var(--line); border-radius: 26px; background: linear-gradient(160deg, var(--panel-2), var(--panel)); transition: border-color .35s;
+}
+.tile::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--teal); transform: scaleY(0); transform-origin: bottom; transition: transform .45s cubic-bezier(.2, .7, .2, 1); }
+.tile:hover, .tile:focus-visible { color: var(--text); border-color: var(--teal-bright); }
+.tile:hover::before, .tile:focus-visible::before, .tile:active::before { transform: scaleY(1); }
+.tile-icon { display: block; color: var(--peach); margin-bottom: 14px; }
 .tile h3 { font-size: 1.3rem; }
-.tile p { color: var(--muted); margin: .4em 0 0; }
+.tile p { color: var(--muted); margin: .5em 0 0; transition: color .35s; }
+.tile:hover p, .tile:focus-visible p { color: var(--text); }
+.tile .elo { font-weight: 600; color: var(--peach); }
+.tile:hover .elo, .tile:focus-visible .elo { color: var(--peach); }
+
+/* ---------- book tabs ---------- */
+.books { list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.book { position: relative; overflow: hidden; display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: 22px; background: linear-gradient(160deg, var(--panel-2), var(--panel)); }
+.book-art { position: relative; aspect-ratio: 2 / 3; margin: 16px 16px 0; }
+.book-art img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.book-fallback { position: absolute; inset: 0; display: grid; place-items: center; padding: 14px; text-align: center; font: 700 1.2rem/1.3 var(--f-head); color: var(--peach); background: var(--teal); border-radius: 8px; }
+.book-art:has(img) .book-fallback { visibility: hidden; }
+.book-label { padding: 12px 16px 16px; }
+.book .r-title { font: 600 1rem/1.3 var(--f-head); margin: 0 0 .3em; }
+.book .by { margin: 0; font-size: .9rem; color: var(--muted); }
+.book-info { position: absolute; inset: 0; overflow: auto; display: flex; flex-direction: column; justify-content: safe center; padding: 20px; background: var(--ink-2); transform: translateY(101%); transition: transform .45s cubic-bezier(.2, .7, .2, 1); }
+.book-info p:last-child { margin: .4em 0 0; }
+.book:hover .book-info, .book:focus .book-info { transform: none; }
 
 /* ---------- contact + footer ---------- */
 /* The box has two glow layers: the resting glow along the top (::before), and a glow that follows the pointer (::after).
@@ -545,8 +572,6 @@ h3.sub { font-size: 1.3rem; margin: 2.6em 0 1em; }
   .step-cols { grid-template-columns: 1fr; gap: 16px; }
   .step-col, .step-col:first-child { padding: 0; }
   .step-col + .step-col { border-left: 0; border-top: 1px dashed var(--line); padding-top: 14px; }
-  .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .tile, .tile:nth-child(1), .tile:nth-child(6) { grid-column: span 1; }
   .js .sec.alt .slash { clip-path: inset(0 100% 0 0); }
   .js .feat .feat-text.reveal, .js .feat.flip .feat-text.reveal, .js .talk .talk-side.reveal, .js .talk.flip .talk-side.reveal { transform: translateY(22px); }
 }
@@ -556,6 +581,8 @@ h3.sub { font-size: 1.3rem; margin: 2.6em 0 1em; }
   .panel, .step-row { padding: 20px 20px; }
   .hero-copy { padding-bottom: 130px; }
   .tiles { grid-template-columns: 1fr; }
+  .books { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .book-info { padding: 14px; font-size: .9rem; }
 }
 
 /* ---------- narrow screens: the rail becomes a slim bar that stays pinned under the top bar ---------- */
@@ -586,14 +613,13 @@ h3.sub { font-size: 1.3rem; margin: 2.6em 0 1em; }
   .step-cols { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 0; }
   .step-col:nth-child(odd) { padding-left: 0; border-left: 0; }
   .step-col:nth-child(n+3) { border-top: 1px dashed var(--line); padding-top: 14px; }
-  .tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  .tile, .tile:nth-child(1), .tile:nth-child(6) { grid-column: span 2; }
 }
 @container secbody (max-width: 760px) {
   .feat, .feat.flip, .talk, .talk.flip { grid-template-columns: 1fr; }
   .feat.flip .feat-text, .talk.flip .talk-side { order: 0; }
   .feat-media, .feat.flip .feat-media { box-shadow: 10px 10px 0 -3px rgba(17, 100, 102, .5); margin-right: 10px; }
-  .g3, .g2, .statements, .reading, .reflect { grid-template-columns: 1fr; }
+  .g3, .g2, .statements, .reflect { grid-template-columns: 1fr; }
+  .tiles, .books { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .statement + .statement { border-left: 0; border-top: 1px solid var(--line); }
   .value-row { grid-template-columns: 1fr; gap: 12px; }
   .skillrow { grid-template-columns: 1fr; }
@@ -603,7 +629,7 @@ h3.sub { font-size: 1.3rem; margin: 2.6em 0 1em; }
   .js .feat .feat-text.reveal, .js .feat.flip .feat-text.reveal, .js .talk .talk-side.reveal, .js .talk.flip .talk-side.reveal { transform: translateY(22px); }
   .js .feat .feat-text.reveal.in, .js .feat.flip .feat-text.reveal.in, .js .talk .talk-side.reveal.in, .js .talk.flip .talk-side.reveal.in { transform: none; }
 }
-@container secbody (max-width: 560px) { .tiles { grid-template-columns: 1fr; } .tile, .tile:nth-child(1), .tile:nth-child(6) { grid-column: span 1; } }
+@container secbody (max-width: 480px) { .tiles { grid-template-columns: 1fr; } }
 
 /* ---------- reduced motion: no flying, no parallax, content always visible ---------- */
 @media (prefers-reduced-motion: reduce) {
@@ -627,8 +653,8 @@ h3.sub { font-size: 1.3rem; margin: 2.6em 0 1em; }
   .feat, .feat.flip, .talk, .talk.flip, .value-row, .skillrow, .step-cols { grid-template-columns: 1fr; }
   .feat.flip .feat-text, .talk.flip .talk-side { order: 0; }
   .feat-media { box-shadow: none; max-width: 340px; }
-  .role, .lede, .meta, .intro, .foot p, .tile p, .reading p:last-child, .timeline .when, .gallery figcaption { color: #444; }
-  .panel, .tile, .reading li, .notes, .chips li, .quote, .step-row, .cta { background: #fff !important; border-color: #bbb !important; box-shadow: none; }
+  .role, .lede, .meta, .intro, .foot p, .tile p, .book .by, .timeline .when, .gallery figcaption { color: #444; }
+  .panel, .tile, .book, .notes, .chips li, .quote, .step-row, .cta { background: #fff !important; border-color: #bbb !important; box-shadow: none; }
   .panel, .step-row, .quote { break-inside: avoid; }
   .js .slash, .js .reveal { clip-path: none !important; opacity: 1 !important; transform: none !important; }
   .sec { padding: 22px 0 6px; break-inside: auto; min-height: 0; }

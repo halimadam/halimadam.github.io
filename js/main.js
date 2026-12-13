@@ -43,6 +43,7 @@
   /* Text that may be a placeholder (starts with the pencil mark). */
   function T(s) { return isPh(s) ? h('span', { class: 'ph' }, s.trim().replace(/^✎\s+/, '✎ ')) : s; }
   function P(s, cls) { return has(s) ? h('p', { class: cls || null }, T(s)) : null; }
+  function paras(v) { return [].concat(v || []).map(function (t) { return P(t); }); }
   function field(label, value) {
     return has(value) ? h('div', { class: 'field' }, h('h4', null, label), h('p', null, T(value))) : null;
   }
@@ -323,8 +324,8 @@
             h('p', { class: 'meta' }, [T(t.speaker), has(t.speakerRole) ? ', ' + t.speakerRole : '', has(t.date) ? ' | ' : '', has(t.date) ? T(t.date) : '']),
             media(t.images, 'Photo or slide from the talk')),
           h('div', { class: 'talk-body reveal' },
-            has(t.notes) ? h('div', { class: 'notes' }, h('h4', null, 'Main message'), h('ul', null, t.notes.map(function (n) { return h('li', null, T(n)); }))) : null,
-            has(t.discussion) ? h('div', { class: 'panel' }, P(t.discussion, 'discussion')) : null,
+            has(t.message) ? h('div', { class: 'notes' }, h('h4', null, 'Key messages'), paras(t.message)) : null,
+            has(t.reflection) ? h('div', { class: 'panel' }, h('h4', null, 'My reflection'), paras(t.reflection)) : null,
             rest(t.images),
             h('p', { class: 'links' }, has(t.slides) ? h('a', { href: t.slides, target: '_blank', rel: 'noopener' }, 'View the slides') : null, has(t.link) ? h('a', { href: t.link, target: '_blank', rel: 'noopener' }, 'Link') : null)));
       })));
@@ -334,14 +335,14 @@
     var I = C.industry; if (!I || !has(I.items)) return null;
     return section('industry', 'Industry', I.title || 'Engaging with industry', null, P(I.intro, 'intro'),
       h('div', { class: 'feats' }, I.items.map(function (e, i) {
-        var activity = has(e.role) || has(e.contribution);
+        var box = media(e.images, 'Event photo goes here', 'wide');
+        if (has(e.shape)) box.style.aspectRatio = e.shape;
         return feat(i, 1, [
           h('h3', null, T(e.title)),
           has(e.role) ? h('p', { class: 'meta' }, [T(e.role), has(e.date) ? ' | ' : '', has(e.date) ? T(e.date) : '']) : (has(e.date) ? h('p', { class: 'meta' }, T(e.date)) : null),
-          field('What I expected', e.expectations), field('What I learned about employers', e.learned), field('What stood out', e.stoodOut), field('What I will do next', e.actions),
-          field('My contribution', e.contribution), field('Impact on others', e.impact), field('Impact on my development', e.growth),
+          paras(e.reflection),
           chips(e.skills, 'tags'), rest(e.images), links([{ label: 'Link', url: e.link }])
-        ], media(e.images, activity ? 'Photo goes here' : 'Event photo goes here', activity ? 'tall' : ''));
+        ], box);
       })));
   }
 
@@ -351,9 +352,8 @@
       h('div', { class: 'feats' }, B.items.map(function (e, i) {
         return feat(i, 0, [
           h('h3', null, T(e.title)), has(e.role) || has(e.date) ? h('p', { class: 'meta' }, [T(e.role), has(e.date) ? ' | ' : '', has(e.date) ? T(e.date) : '']) : null,
-          field('My contribution', e.contribution), field('Impact on others', e.impact), field('Impact on my development', e.growth),
-          chips(e.skills, 'tags'), rest(e.images), links([{ label: 'Link', url: e.link }])
-        ], media(e.images, 'Photo goes here', 'tall'));
+          paras(e.text), chips(e.skills, 'tags'), rest(e.images), links([{ label: 'Link', url: e.link }])
+        ], media(e.images, e.title, e.logo ? 'logo' : 'tall'));
       })));
   }
 
@@ -382,18 +382,59 @@
         return h('article', { class: 'goal reveal' }, h('span', { class: 'big-no' }, pad(i + 1)), h('h3', null, T(g.goal)), field('Why it matters', g.why), field('What I will do', g.actions), field('Target date', g.target));
       })) : null,
       has(N.reading) ? h('h3', { class: 'sub' }, 'Reading and resources') : null,
-      has(N.reading) ? h('ul', { class: 'reading' }, N.reading.map(function (r) {
-        var title = has(r.url) ? h('a', { href: r.url, target: '_blank', rel: 'noopener' }, T(r.title)) : T(r.title);
-        return h('li', { class: 'reveal' }, h('p', { class: 'r-title' }, title, has(r.by) ? h('span', { class: 'by' }, ' by ', T(r.by)) : null),
-          has(r.type) ? h('span', { class: 'badge' }, r.type) : null, P(r.note));
-      })) : null);
+      has(N.reading) ? h('ul', { class: 'books' }, N.reading.map(book)) : null);
+  }
+
+  /* One book tab: cover, title and author. The description slides up over it on hover, focus or tap. */
+  function book(r) {
+    var src = has(r.cover) ? r.cover : (has(r.isbn) ? 'https://covers.openlibrary.org/b/isbn/' + r.isbn + '-L.jpg?default=false' : '');
+    var art = h('div', { class: 'book-art' }, h('span', { class: 'book-fallback', 'aria-hidden': 'true' }, r.title));
+    if (src) {
+      var img = h('img', { src: src, alt: 'Cover of ' + r.title, loading: 'lazy' });
+      img.addEventListener('error', function () { img.remove(); });
+      art.appendChild(img);
+    }
+    return h('li', { class: 'book reveal', tabindex: '0' }, art,
+      h('div', { class: 'book-label' }, h('p', { class: 'r-title' }, T(r.title)), h('p', { class: 'by' }, T(r.by))),
+      h('div', { class: 'book-info' }, h('p', { class: 'r-title' }, T(r.title)), P(r.note)));
+  }
+
+  /* Small line drawings for the hobby tiles. */
+  var HOBBY_ICONS = {
+    chess: '<path d="M7 21h10M8 18h8l-1-3H9zM10 15c0-3 .5-4 .5-6M14 15c0-3-.5-4-.5-6M9 9h6"/><circle cx="12" cy="5.500" r="2.500"/>',
+    basketball: '<circle cx="12" cy="12" r="9"/><path d="M12 3v18M3 12h18M5.600 5.600c3.500 3.500 3.500 9.300 0 12.800M18.400 5.600c-3.500 3.500-3.500 9.300 0 12.800"/>',
+    pool: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.500"/><circle cx="12" cy="10.700" r="1.200"/><circle cx="12" cy="13.400" r="1.400"/>',
+    tableTennis: '<circle cx="10" cy="9.500" r="6.500"/><path d="M14.200 14.500L19 20M12 15.700l3.500-3.500"/><circle cx="19.500" cy="6" r="1.800"/>',
+    reading: '<path d="M12 6c-2-1.500-5-2-9-1.500v14c4-.5 7 0 9 1.500 2-1.500 5-2 9-1.500v-14c-4-.5-7 0-9 1.500zM12 6v14"/>',
+    anime: '<path d="M4 20l9-9M11 9l4 4M13 11l7-8 1 1-6 9M3 17l4 4"/>'
+  };
+  /* Current Chess.com ratings, fetched when the page is opened. Nothing shows if Chess.com cannot be reached. */
+  function chessRating(user) {
+    var line = h('p', { class: 'elo', hidden: true });
+    if (!window.fetch) return line;
+    fetch('https://api.chess.com/pub/player/' + encodeURIComponent(user) + '/stats')
+      .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+      .then(function (s) {
+        var found = [['Rapid', 'chess_rapid'], ['Blitz', 'chess_blitz'], ['Bullet', 'chess_bullet']].map(function (k) {
+          var last = s[k[1]] && s[k[1]].last;
+          return last && last.rating ? k[0] + ' ' + last.rating : null;
+        }).filter(Boolean);
+        if (!found.length) return;
+        line.textContent = 'Chess.com elo: ' + found.join(' · ');
+        line.hidden = false;
+      })
+      .catch(function () { console.warn('[portfolio] Chess.com rating unavailable'); });
+    return line;
   }
 
   function buildHobbies() {
     var Hb = C.hobbies; if (!Hb || !has(Hb.items)) return null;
     return block('hobbies', Hb.title || 'Away from the keyboard', P(Hb.intro, 'intro'),
       h('div', { class: 'tiles' }, Hb.items.map(function (x) {
-        return h('div', { class: 'tile reveal' }, h('h3', null, T(x.name)), P(x.note), gallery(x.images));
+        var icon = HOBBY_ICONS[x.icon] ? h('span', { class: 'tile-icon', 'aria-hidden': 'true', html:
+          '<svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">' + HOBBY_ICONS[x.icon] + '</svg>' }) : null;
+        return h(has(x.url) ? 'a' : 'div', { class: 'tile reveal', href: x.url },
+          icon, h('h3', null, T(x.name)), P(x.note), has(x.chessUser) ? chessRating(x.chessUser) : null, gallery(x.images));
       })));
   }
 
