@@ -409,6 +409,7 @@ h3.sub { font-size: 1.3rem; margin: 2.6em 0 1em; }
 .feat-media.logo { aspect-ratio: 1; max-width: 340px; justify-self: center; width: 100%; }
 .feat-media.logo:has(.thumb) { background: #fff; }
 .feat-media.logo .thumb img { object-fit: contain; padding: 24px; }
+.feat-media.logo .thumb img[src*="islamic-relief"] { padding: 0; }
 
 /* ---------- panels, open blocks and numbered statements ---------- */
 .panel { padding: 24px 28px; border: 1px solid var(--line); border-radius: var(--r); background: linear-gradient(160deg, var(--panel-2), var(--panel)); }
