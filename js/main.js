@@ -431,6 +431,8 @@
         var icon = HOBBY_ICONS[x.icon] ? h('span', { class: 'tile-icon', 'aria-hidden': 'true', html:
           '<svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">' + HOBBY_ICONS[x.icon] + '</svg>' }) : null;
         return h(has(x.url) ? 'a' : 'div', { class: 'tile reveal', href: x.url },
+          has(x.photo) ? h('span', { class: 'tile-photo', 'aria-hidden': 'true', style: 'background-image:url("' + encodeURI(x.photo) + '")' }) : null,
+          has(x.url) ? h('span', { class: 'tile-go', 'aria-hidden': 'true' }, 'Play', h('i', null, '\u2192')) : null,
           icon, h('h3', null, T(x.name)), P(x.note), has(x.chessUser) ? chessRating(x.chessUser) : null, gallery(x.images));
       })));
   }
@@ -1098,7 +1100,7 @@
       });
 
       /* soften and threshold, which is what puffs the letters up (matches the three #bubble filters) */
-      var size = innerWidth <= 700 ? [1.9, 2.1] : innerWidth <= 1100 ? [3.6, 3.6] : [5, 5];
+      var size = innerWidth <= 700 ? [1.9, 2.1] : innerWidth <= 1100 || (innerHeight <= 700 && innerWidth >= 961) ? [3.6, 3.6] : [5, 5];
       var img = g.getImageData(0, 0, W, H), a = new Float32Array(W * H), b = new Float32Array(W * H), i, x, y;
       for (i = 0; i < a.length; i++) a[i] = img.data[i * 4 + 3] / 255;
       var br = Math.max(1, Math.round(size[0] * dpr));             /* three box blurs are close to a gaussian */
