@@ -325,19 +325,20 @@ window.SITE = {
   hobbies: {
     title: "Away from the keyboard",
     intro: "",
-    /* photo: a picture that slides up on hover, e.g. photo: "images/hobby-chess.jpg". Leave "" for the plain teal. */
+    /* photo: a picture that slides up on hover, e.g. photo: "images/hobby-chess.jpg". Leave "" for the plain teal.
+       photoPosition (optional) moves the crop: "50% 0%" shows the top of the picture, "50% 100%" the bottom. */
     items: [
-      { name: "Chess", icon: "chess", photo: "", chessUser: "halimadam",
+      { name: "Chess", icon: "chess", photo: "images/chess.avif", chessUser: "halimadam",
         note: "I like to play the Ponziani opening as white, and the Caro-Kann as black - but I'm still just a beginner!" },
-      { name: "Basketball", icon: "basketball", photo: "", url: "/play",
+      { name: "Basketball", icon: "basketball", photo: "images/basketball.jpg", url: "/play",
         note: "I like to play basketball each week, and I'm slowly improving (I think)." },
-      { name: "Pool", icon: "pool", photo: "",
+      { name: "Pool", icon: "pool", photo: "images/pool.jpg",
         note: "Better than all my friends on a good day." },
-      { name: "Table tennis", icon: "tableTennis", photo: "",
+      { name: "Table tennis", icon: "tableTennis", photo: "images/table_tennis.jpg",
         note: "A sport I enjoyed while growing up, though my skill never grew with me." },
-      { name: "Reading", icon: "reading", photo: "",
+      { name: "Reading", icon: "reading", photo: "images/reading.jpg", photoPosition: "50% 70%",
         note: "Still keeps me up at night to this day. Thank you, Rick Riordan." },
-      { name: "Anime and manga", icon: "anime", photo: "",
+      { name: "Anime and manga", icon: "anime", photo: "images/amime.jpg", photoPosition: "50% 30%",
         note: "Massive fan of Attack on Titan and Vinland Saga." }
     ]
   },

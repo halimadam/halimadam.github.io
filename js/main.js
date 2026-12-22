@@ -431,7 +431,7 @@
         var icon = HOBBY_ICONS[x.icon] ? h('span', { class: 'tile-icon', 'aria-hidden': 'true', html:
           '<svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">' + HOBBY_ICONS[x.icon] + '</svg>' }) : null;
         return h(has(x.url) ? 'a' : 'div', { class: 'tile reveal', href: x.url },
-          has(x.photo) ? h('span', { class: 'tile-photo', 'aria-hidden': 'true', style: 'background-image:url("' + encodeURI(x.photo) + '")' }) : null,
+          has(x.photo) ? h('span', { class: 'tile-photo', 'aria-hidden': 'true', style: 'background-image:url("' + encodeURI(x.photo) + '")' + (has(x.photoPosition) ? ';background-position:' + x.photoPosition : '') }) : null,
           has(x.url) ? h('span', { class: 'tile-go', 'aria-hidden': 'true' }, 'Play', h('i', null, '\u2192')) : null,
           icon, h('h3', null, T(x.name)), P(x.note), has(x.chessUser) ? chessRating(x.chessUser) : null, gallery(x.images));
       })));
