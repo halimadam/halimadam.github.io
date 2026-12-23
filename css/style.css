@@ -79,9 +79,11 @@ main, footer { position: relative; z-index: 1; }
 .bar-right { display: flex; align-items: center; gap: 6px; margin-left: auto; }
 /* Home / Coursework: always visible, centred. On phones it sits top-left, where the small name would be. */
 .pages { position: absolute; left: 50%; top: 50%; translate: -50% -50%; display: flex; gap: 22px; padding: 0 18px; border-radius: 999px; background: rgba(26, 33, 31, .9); border: 1px solid var(--line); }
-.pages a { font-weight: 600; font-size: .95rem; color: var(--muted); text-decoration: none; padding: 8px 0; border-bottom: 2px solid transparent; }
+.pages a { font-weight: 600; font-size: .95rem; color: var(--muted); text-decoration: none; padding: 8px 0; border-bottom: 2px solid transparent; transition: color .25s; }
 .pages a:hover { color: var(--text); }
-.pages a[aria-current="page"] { color: var(--text); border-bottom-color: var(--peach); }
+.pages a[aria-current="page"] { color: var(--text); }
+.pages i { position: absolute; left: 0; bottom: 0; height: 2px; background: var(--peach); }
+.pages i.slide { transition: transform .28s cubic-bezier(.65, 0, .35, 1), width .28s cubic-bezier(.65, 0, .35, 1); }
 @media (max-width: 700px) {
   .mark { display: none; }
   .pages { position: static; translate: none; order: -1; gap: 8px; padding: 0 8px; }
@@ -728,20 +730,3 @@ h3.sub { font-size: 1.3rem; margin: 2.6em 0 1em; }
   .cta::before, .cta::after { display: none; }
   .ph { color: #7a5200; border-color: #b88a2b; }
 }
-
-/* ---------- sliding between Home and Coursework ----------
-   Browsers without page transitions (and visitors who ask for less motion) simply switch pages. */
-@media (prefers-reduced-motion: no-preference) {
-  @view-transition { navigation: auto; }
-  .pages { view-transition-name: pages-nav; }
-  ::view-transition-old(root), ::view-transition-new(root) { animation: .5s cubic-bezier(.65, 0, .35, 1) both; mix-blend-mode: normal; }
-  /* going to Coursework: everything moves left. Coming home: everything moves right. */
-  html:has(body[data-page="course"])::view-transition-old(root) { animation-name: slide-out-left; }
-  html:has(body[data-page="course"])::view-transition-new(root) { animation-name: slide-in-right; }
-  html:not(:has(body[data-page="course"]))::view-transition-old(root) { animation-name: slide-out-right; }
-  html:not(:has(body[data-page="course"]))::view-transition-new(root) { animation-name: slide-in-left; }
-}
-@keyframes slide-out-left { to { transform: translateX(-100%); } }
-@keyframes slide-in-right { from { transform: translateX(100%); } }
-@keyframes slide-out-right { to { transform: translateX(100%); } }
-@keyframes slide-in-left { from { transform: translateX(-100%); } }

@@ -242,7 +242,7 @@
         h('h1', { class: 'name', id: 'name', 'aria-label': C.first + ' ' + C.last },
           h('span', { 'aria-hidden': 'true' }, C.first), h('span', { class: 'name-2', 'aria-hidden': 'true' }, C.last)),
         h('p', { class: 'role' }, C.role),
-        P(COURSE ? 'Values, talks, reflections and goals from my first year at ISE.' : C.lede, 'lede'),
+        P(COURSE ? 'Talks, reflections and goals from my first year at ISE.' : C.lede, 'lede'),
         h('p', { class: 'hero-links' },
           has(C.linkedin) ? h('a', { class: 'btn primary', href: C.linkedin, target: '_blank', rel: 'me noopener' }, 'LinkedIn') : null,
           has(C.github) ? h('a', { class: 'btn', href: C.github, target: '_blank', rel: 'noopener' }, 'GitHub') : null)
@@ -474,18 +474,18 @@
   /* GitHub Pages serves course.html at /course; a local preview server needs the full file name */
   var COURSE_URL = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) || location.protocol === 'file:' ? 'course.html' : 'course';
   /* old links to sections that now live on the other page */
-  if (!COURSE && /^#(learn|talks|year|next)$/.test(location.hash)) location.replace(COURSE_URL + location.hash);
+  if (!COURSE && /^#(talks|year|next)$/.test(location.hash)) location.replace(COURSE_URL + location.hash);
   main.appendChild(buildHero());
   /* Two pages share this file and content.js. index.html is the portfolio; course.html (<body data-page="course">)
-     holds the values, talks, reflections and next goals. */
+     holds the talks, reflections and next goals. */
   function promote(el) {                     /* turns a sub-block into a numbered section of its own */
     if (!el) return null;
     var title = el.getAttribute('data-label'), kids = Array.prototype.slice.call(el.childNodes, 1);
     return section(el.id, title, title, null, kids);
   }
   (COURSE
-    ? [function () { return buildLearn(); }, buildTalks, function () { return buildYear(); }, buildNext]
-    : [function () { return buildAbout(); }, function () { return promote(buildProjects()); }, function () { return promote(buildKnow()); },
+    ? [buildTalks, function () { return buildYear(); }, buildNext]
+    : [function () { return buildAbout(); }, function () { return buildLearn(); }, function () { return promote(buildProjects()); }, function () { return promote(buildKnow()); },
        buildIndustry, buildBeyond, function () { return promote(buildHobbies()); }]
   ).forEach(function (fn) { var s = fn(); if (s) main.appendChild(s); });
   /* Get in touch is not a numbered section: it closes the page. */
@@ -509,7 +509,26 @@
   /* the two words at the top: switch between the pages */
   $('#bar').appendChild(h('nav', { class: 'pages', 'aria-label': 'Pages' },
     h('a', { href: './', 'aria-current': COURSE ? null : 'page' }, 'Home'),
-    h('a', { href: COURSE_URL, 'aria-current': COURSE ? 'page' : null }, 'Coursework')));
+    h('a', { href: COURSE_URL, 'aria-current': COURSE ? 'page' : null }, 'Coursework'),
+    h('i', { 'aria-hidden': 'true' })));
+  /* the underline: sits under the current word, and slides to the other one before that page opens */
+  (function () {
+    var nav = $('.pages'), line = $('i', nav), here = $('a[aria-current]', nav), going = 0;
+    function place(a) { line.style.width = a.offsetWidth + 'px'; line.style.transform = 'translateX(' + a.offsetLeft + 'px)'; }
+    function reset() { clearTimeout(going); line.classList.remove('slide'); place(here); }
+    reset();
+    if (doc.fonts) doc.fonts.ready.then(reset);        /* the words change width when the font arrives */
+    addEventListener('resize', reset);
+    addEventListener('pageshow', reset);               /* coming back with the Back button */
+    nav.addEventListener('click', function (e) {
+      var a = e.target.closest('a');
+      if (!a || a === here || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      e.preventDefault();
+      line.classList.add('slide'); place(a);
+      going = setTimeout(function () { location.href = a.href; }, 300);
+    });
+  })();
   var wrap = $('#menuwrap'), burger = $('#burger'), pinned = false, hoverTimer = null;
   function setOpen(open) {
     wrap.classList.toggle('open', open);
