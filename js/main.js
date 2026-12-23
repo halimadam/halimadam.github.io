@@ -515,7 +515,7 @@
   (function () {
     var nav = $('.pages'), line = $('i', nav), here = $('a[aria-current]', nav), going = 0;
     function place(a) { line.style.width = a.offsetWidth + 'px'; line.style.transform = 'translateX(' + a.offsetLeft + 'px)'; }
-    function reset() { clearTimeout(going); line.classList.remove('slide'); place(here); }
+    function reset() { clearTimeout(going); line.ontransitionend = null; line.classList.remove('slide'); place(here); }
     reset();
     if (doc.fonts) doc.fonts.ready.then(reset);        /* the words change width when the font arrives */
     addEventListener('resize', reset);
@@ -526,7 +526,10 @@
       if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
       e.preventDefault();
       line.classList.add('slide'); place(a);
-      going = setTimeout(function () { location.href = a.href; }, 300);
+      /* open the page once the underline has arrived (the timer is a backup) */
+      var go = function () { clearTimeout(going); line.ontransitionend = null; location.href = a.href; };
+      line.ontransitionend = go;
+      going = setTimeout(go, 700);
     });
   })();
   var wrap = $('#menuwrap'), burger = $('#burger'), pinned = false, hoverTimer = null;
