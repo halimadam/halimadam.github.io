@@ -96,6 +96,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400..700&family=Fredoka:wght@600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
+  <!-- wait for the page to be built before showing it, so the Home / Coursework slide has something to slide in -->
+  <link rel="expect" href="#page-ready" blocking="render">
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -285,5 +287,6 @@
 
   <script src="content.js"></script>
   <script src="js/main.js"></script>
+  <div id="page-ready" hidden></div>
 </body>
 </html>

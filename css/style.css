@@ -728,3 +728,20 @@ h3.sub { font-size: 1.3rem; margin: 2.6em 0 1em; }
   .cta::before, .cta::after { display: none; }
   .ph { color: #7a5200; border-color: #b88a2b; }
 }
+
+/* ---------- sliding between Home and Coursework ----------
+   Browsers without page transitions (and visitors who ask for less motion) simply switch pages. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+  .pages { view-transition-name: pages-nav; }
+  ::view-transition-old(root), ::view-transition-new(root) { animation: .5s cubic-bezier(.65, 0, .35, 1) both; mix-blend-mode: normal; }
+  /* going to Coursework: everything moves left. Coming home: everything moves right. */
+  html:has(body[data-page="course"])::view-transition-old(root) { animation-name: slide-out-left; }
+  html:has(body[data-page="course"])::view-transition-new(root) { animation-name: slide-in-right; }
+  html:not(:has(body[data-page="course"]))::view-transition-old(root) { animation-name: slide-out-right; }
+  html:not(:has(body[data-page="course"]))::view-transition-new(root) { animation-name: slide-in-left; }
+}
+@keyframes slide-out-left { to { transform: translateX(-100%); } }
+@keyframes slide-in-right { from { transform: translateX(100%); } }
+@keyframes slide-out-right { to { transform: translateX(100%); } }
+@keyframes slide-in-left { from { transform: translateX(-100%); } }

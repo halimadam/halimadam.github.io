@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Coursework | Halim Adam</title>
-  <meta name="description" content="Talks, industry events and goals from Halim Adam's first year of Immersive Software Engineering.">
+  <meta name="description" content="Values, talks, reflections and goals from Halim Adam's first year of Immersive Software Engineering.">
   <link rel="canonical" href="https://halimadam.dev/course">
   <meta name="robots" content="index, follow, max-image-preview:large">
   <meta name="author" content="Halim Adam">
@@ -15,7 +15,7 @@
   <meta property="og:site_name" content="Halim Adam">
   <meta property="og:locale" content="en_IE">
   <meta property="og:title" content="Coursework | Halim Adam">
-  <meta property="og:description" content="Talks, industry events and goals from Halim Adam's first year of Immersive Software Engineering.">
+  <meta property="og:description" content="Values, talks, reflections and goals from Halim Adam's first year of Immersive Software Engineering.">
   <meta property="og:url" content="https://halimadam.dev/course">
   <meta property="og:image" content="https://halimadam.dev/og-image.png">
   <meta property="og:image:type" content="image/png">
@@ -26,7 +26,7 @@
   <meta property="profile:last_name" content="Adam">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Coursework | Halim Adam">
-  <meta name="twitter:description" content="Talks, industry events and goals from Halim Adam's first year of Immersive Software Engineering.">
+  <meta name="twitter:description" content="Values, talks, reflections and goals from Halim Adam's first year of Immersive Software Engineering.">
   <meta name="twitter:image" content="https://halimadam.dev/og-image.png">
   <meta name="twitter:image:alt" content="Halim Adam, Software Engineering student at the University of Limerick">
   <meta name="theme-color" content="#1a211f">
@@ -37,6 +37,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400..700&family=Fredoka:wght@600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
+  <!-- wait for the page to be built before showing it, so the Home / Coursework slide has something to slide in -->
+  <link rel="expect" href="#page-ready" blocking="render">
 </head>
 <body data-page="course">
   <a class="skip" href="#main">Skip to content</a>
@@ -226,5 +228,6 @@
 
   <script src="content.js"></script>
   <script src="js/main.js"></script>
+  <div id="page-ready" hidden></div>
 </body>
 </html>
