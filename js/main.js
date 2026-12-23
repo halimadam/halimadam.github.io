@@ -242,7 +242,7 @@
         h('h1', { class: 'name', id: 'name', 'aria-label': C.first + ' ' + C.last },
           h('span', { 'aria-hidden': 'true' }, C.first), h('span', { class: 'name-2', 'aria-hidden': 'true' }, C.last)),
         h('p', { class: 'role' }, C.role),
-        P(JOURNEY ? 'Talks, reflections and goals from my first year at ISE.' : C.lede, 'lede'),
+        P(COURSE ? 'Talks, industry events and goals from my first year at ISE.' : C.lede, 'lede'),
         h('p', { class: 'hero-links' },
           has(C.linkedin) ? h('a', { class: 'btn primary', href: C.linkedin, target: '_blank', rel: 'me noopener' }, 'LinkedIn') : null,
           has(C.github) ? h('a', { class: 'btn', href: C.github, target: '_blank', rel: 'noopener' }, 'GitHub') : null)
@@ -470,28 +470,30 @@
 
   /* ---------- assemble ---------- */
   var main = $('#main');
-  var JOURNEY = doc.body.getAttribute('data-page') === 'journey';
+  var COURSE = doc.body.getAttribute('data-page') === 'course';
+  /* GitHub Pages serves course.html at /course; a local preview server needs the full file name */
+  var COURSE_URL = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) || location.protocol === 'file:' ? 'course.html' : 'course';
   /* old links to sections that now live on the other page */
-  if (!JOURNEY && /^#(learn|talks|year|next)$/.test(location.hash)) location.replace('journey.html' + location.hash);
+  if (!COURSE && /^#(talks|industry|next)$/.test(location.hash)) location.replace(COURSE_URL + location.hash);
   main.appendChild(buildHero());
-  /* Two pages share this file and content.js. index.html is the portfolio; journey.html (<body data-page="journey">)
-     holds the first-year talks, reflections and goals. */
+  /* Two pages share this file and content.js. index.html is the portfolio; course.html (<body data-page="course">)
+     holds the talks, industry events and next goals. */
   function promote(el) {                     /* turns a sub-block into a numbered section of its own */
     if (!el) return null;
     var title = el.getAttribute('data-label'), kids = Array.prototype.slice.call(el.childNodes, 1);
     return section(el.id, title, title, null, kids);
   }
-  (JOURNEY
-    ? [function () { return buildLearn(); }, buildTalks, function () { return buildYear(); }, buildNext]
-    : [function () { return buildAbout(); }, function () { return promote(buildProjects()); }, function () { return promote(buildKnow()); },
-       buildIndustry, buildBeyond, function () { return promote(buildHobbies()); }]
+  (COURSE
+    ? [buildTalks, buildIndustry, buildNext]
+    : [function () { return buildAbout([buildKnow()]); }, function () { return promote(buildProjects()); },
+       function () { return buildLearn([buildHobbies()]); }, function () { return buildYear(); }, buildBeyond]
   ).forEach(function (fn) { var s = fn(); if (s) main.appendChild(s); });
   /* Get in touch is not a numbered section: it closes the page. */
   var closing = buildContact(); if (closing) main.appendChild(closing);
   $$('.rail-total').forEach(function (el) { el.textContent = ' / ' + pad(NAV.length); });
   buildFooter();
 
-  doc.title = JOURNEY ? 'First year | ' + C.first + ' ' + C.last : C.first + ' ' + C.last + ' | SWE';
+  doc.title = COURSE ? 'Coursework | ' + C.first + ' ' + C.last : C.first + ' ' + C.last + ' | SWE';
   $('#mark').textContent = C.first + ' ' + C.last;
   if (has(C.linkedin)) $('#li').href = C.linkedin; else $('#li').remove();
   if (has(C.github)) $('#gh').href = C.github; else $('#gh').remove();
@@ -504,7 +506,10 @@
   NAV.forEach(function (n) {
     menuList.appendChild(h('li', null, h('a', { href: '#' + n.id, 'data-id': n.id }, n.label)));
   });
-  menuList.appendChild(h('li', null, h('a', { href: JOURNEY ? './' : 'journey.html' }, JOURNEY ? 'Back to portfolio' : 'My first year')));
+  /* the two words at the top: switch between the pages */
+  $('#bar').appendChild(h('nav', { class: 'pages', 'aria-label': 'Pages' },
+    h('a', { href: './', 'aria-current': COURSE ? null : 'page' }, 'Home'),
+    h('a', { href: COURSE_URL, 'aria-current': COURSE ? 'page' : null }, 'Coursework')));
   var wrap = $('#menuwrap'), burger = $('#burger'), pinned = false, hoverTimer = null;
   function setOpen(open) {
     wrap.classList.toggle('open', open);
@@ -527,7 +532,7 @@
   doc.addEventListener('keydown', function (e) { if (e.key === 'Escape') { setOpen(false); burger.focus(); } });
   doc.addEventListener('click', function (e) { if (!wrap.contains(e.target)) setOpen(false); });
   menuList.addEventListener('click', function (e) {
-    var a = e.target.closest('a[data-id]'); if (!a) return;
+    var a = e.target.closest('a'); if (!a) return;
     e.preventDefault(); setOpen(false); jumpTo(a.getAttribute('data-id'));
   });
   $('#mark').addEventListener('click', function (e) { e.preventDefault(); returnToRest(); smoothTo(0, 700); history.replaceState(null, '', location.pathname); });
