@@ -485,7 +485,7 @@
   }
   (COURSE
     ? [buildTalks, function () { return buildYear(); }, buildNext]
-    : [function () { return buildAbout(); }, function () { return buildLearn(); }, function () { return promote(buildProjects()); }, function () { return promote(buildKnow()); },
+    : [function () { return buildAbout([buildKnow()]); }, function () { return buildLearn(); }, function () { return promote(buildProjects()); }, 
        buildIndustry, buildBeyond, function () { return promote(buildHobbies()); }]
   ).forEach(function (fn) { var s = fn(); if (s) main.appendChild(s); });
   /* Get in touch is not a numbered section: it closes the page. */
