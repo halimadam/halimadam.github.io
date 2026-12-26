@@ -434,7 +434,7 @@
         var icon = HOBBY_ICONS[x.icon] ? h('span', { class: 'tile-icon', 'aria-hidden': 'true', html:
           '<svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">' + HOBBY_ICONS[x.icon] + '</svg>' }) : null;
         return h(has(x.url) ? 'a' : 'div', { class: 'tile reveal', href: x.url },
-          has(x.photo) ? h('span', { class: 'tile-photo', 'aria-hidden': 'true', style: 'background-image:url("' + encodeURI(x.photo) + '")' + (has(x.photoPosition) ? ';background-position:' + x.photoPosition : '') }) : null,
+          has(x.photo) ? h('span', { class: 'tile-photo', 'aria-hidden': 'true', 'data-bg': encodeURI(x.photo), style: has(x.photoPosition) ? 'background-position:' + x.photoPosition : null }) : null,
           has(x.url) ? h('span', { class: 'tile-go', 'aria-hidden': 'true' }, 'Play', h('i', null, '\u2192')) : null,
           icon, h('h3', null, T(x.name)), P(x.note), has(x.chessUser) ? chessRating(x.chessUser) : null, gallery(x.images));
       })));
@@ -491,6 +491,21 @@
     : [function () { return buildAbout([buildKnow()]); }, function () { return buildLearn(); }, function () { return promote(buildProjects()); }, 
        buildIndustry, buildBeyond, function () { return promote(buildHobbies()); }]
   ).forEach(function (fn) { var s = fn(); if (s) main.appendChild(s); });
+  /* hobby photos download only when their tile is getting close */
+  (function () {
+    var load = function (el) { el.style.backgroundImage = 'url("' + el.getAttribute('data-bg') + '")'; };
+    var photos = Array.prototype.slice.call(main.querySelectorAll('.tile-photo'));
+    if (!('IntersectionObserver' in window)) { photos.forEach(load); return; }
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (!e.isIntersecting) return;
+        io.unobserve(e.target); load(e.target.querySelector('.tile-photo'));
+      });
+    }, { rootMargin: '800px 0px' });
+    /* watch the tile, not the photo: the photo sits outside it until hovered */
+    photos.forEach(function (el) { io.observe(el.parentNode); });
+  })();
+
   /* Get in touch is not a numbered section: it closes the page. */
   var closing = buildContact(); if (closing) main.appendChild(closing);
   $$('.rail-total').forEach(function (el) { el.textContent = ' / ' + pad(NAV.length); });

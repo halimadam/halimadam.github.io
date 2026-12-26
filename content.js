@@ -38,7 +38,7 @@ window.SITE = {
   /* ---------- ABOUT ME (homepage) ---------- */
   about: {
     title: "About me",
-    image: { src: "images/about.png", alt: "Halim Adam shaking hands with Principal Liam O'Mahoney at his graduation ceremony in Mungret Community College." },
+    image: { src: "images/about.webp", alt: "Halim Adam shaking hands with Principal Liam O'Mahoney at his graduation ceremony in Mungret Community College." },
     bio: [
       "I'm a first-year Immersive Software Engineering student at the University of Limerick who is always happy to learn new things, and currently building in Java and C.",
       "I'm a very competitive and disciplined student who has placed in two regional IMTA maths quizzes, scored 93% in a modelling project, and is now learning new languages and software. I'm a reliable team member who takes ownership of my work.",
@@ -330,15 +330,15 @@ window.SITE = {
     items: [
       { name: "Chess", icon: "chess", photo: "images/chess.avif", chessUser: "halimadam",
         note: "I like to play the Ponziani opening as white, and the Caro-Kann as black - but I'm still just a beginner!" },
-      { name: "Basketball", icon: "basketball", photo: "images/basketball.jpg", url: "/play",
+      { name: "Basketball", icon: "basketball", photo: "images/hobby-basketball.webp", url: "/play",
         note: "I like to play basketball each week, and I'm slowly improving (I think)." },
-      { name: "Pool", icon: "pool", photo: "images/pool.jpg",
+      { name: "Pool", icon: "pool", photo: "images/hobby-pool.webp",
         note: "Better than all my friends on a good day." },
-      { name: "Table tennis", icon: "tableTennis", photo: "images/table_tennis.jpg",
+      { name: "Table tennis", icon: "tableTennis", photo: "images/hobby-table-tennis.webp",
         note: "A sport I enjoyed while growing up, though my skill never grew with me." },
-      { name: "Reading", icon: "reading", photo: "images/reading.jpg", photoPosition: "50% 70%",
+      { name: "Reading", icon: "reading", photo: "images/hobby-reading.webp", photoPosition: "50% 70%",
         note: "Still keeps me up at night to this day. Thank you, Rick Riordan." },
-      { name: "Anime and manga", icon: "anime", photo: "images/amime.jpg", photoPosition: "50% 30%",
+      { name: "Anime and manga", icon: "anime", photo: "images/hobby-anime.webp", photoPosition: "50% 30%",
         note: "Massive fan of Attack on Titan and Vinland Saga." }
     ]
   },
